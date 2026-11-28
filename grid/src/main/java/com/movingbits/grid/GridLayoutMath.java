@@ -155,6 +155,30 @@ final class GridLayoutMath {
     }
 
     /**
+     * Largest height a data row may grow to while text wraps: three quarters of the visible
+     * height. A single row should never push everything else off the screen, and the quarter
+     * left over keeps the neighbouring rows in sight while scrolling past it.
+     *
+     * @param availablePx visible height of the data area (without the header row)
+     * @param minPx       height the row has anyway; the result never falls below it
+     */
+    static int maxWrappedRowHeight(final int availablePx, final int minPx) {
+        return Math.max(Math.max(0, minPx), Math.max(0, availablePx) * 3 / 4);
+    }
+
+    /**
+     * Smallest height of a data row while text wraps. With paging it is the height every row
+     * of a page would get without wrapping, so that a page whose texts fit looks the same either
+     * way; without paging a row is as tall as its content.
+     *
+     * @param availablePx visible height of the data area (without the header row)
+     * @param rowsPerPage rows per page, {@code 0} when paging is switched off
+     */
+    static int minWrappedRowHeight(final int availablePx, final int rowsPerPage) {
+        return rowsPerPage <= 0 ? 0 : Math.max(0, availablePx) / rowsPerPage;
+    }
+
+    /**
      * Padding above and below a cell's content at a fixed row height.
      *
      * <p>If enough room is left after one line of text, the preferred padding is used.

@@ -270,6 +270,7 @@ therefore back after a change of screen orientation; the editor itself closes wi
 | `fixedBoundaryFraction(float)`  | boundary share of the fixed area (default 0.4)                  |
 | `adjustableFixedBoundary(bool)` | let the boundary be moved by a long tap (default off)           |
 | `alternatingRowColors(bool)`    | tint every other data row slightly (default off)                |
+| `wrappableText(bool)`           | let the user switch wrapping of cell text on and off (default off) |
 | `onFixedBoundaryChanged`        | hook for a boundary moved by the user                           |
 | `search(List&lt;SearchRequest&gt;)`   | set search conditions; transient, not in the configuration object |
 | `onSearchChanged`               | hook for a changed search                                       |
@@ -338,6 +339,17 @@ Column widths: `ColumnWidth.dp(x)`, `ColumnWidth.percent(0..1)` or – as the de
   exactly: row height = (available height − header row height) / rows per page, with the
   rounding remainder handed to the first rows. Text wraps up to the row height and then ends in
   "…". Vertical scrolling is switched off.
+* **Wrapping text** (only after `wrappableText(true)`): the text of a data cell wraps onto as
+  many lines as it needs, so the rows are no longer equally tall. A row grows up to three
+  quarters of the visible height; text beyond that ends in "…". With paging the computed row
+  height stays the minimum and a page may be taller than the screen – it then scrolls
+  vertically, and every page starts at its top. The user switches wrapping on and off through
+  a control of the application that calls `GridView.toggleTextWrap()` (or
+  `setTextWrapped(boolean)`); the Material symbol "format_text_wrap" is available as
+  `com.movingbits.grid.R.drawable.grid_ic_text_wrap`. The choice is reported through
+  `onConfigurationChanged` in the field `wrap`; without a stored one, wrapping starts switched
+  on. Switched off, the rows behave as described above – with paging as before, without paging
+  every cell shows a single line.
 * **Alignment**: horizontally configurable per column, vertically always to the top.
 * **Write-protected columns** are recognisable by their slightly tinted header cell
   (`colorOnSurface` over `colorSurface`, as with the alternating row colors, only stronger).
@@ -422,7 +434,8 @@ MemGrid<City> grid = new MemGrid<>(data)
   "columns_fixed": ["city", "country"],
   "columns_hidden": ["area"],
   "width_fixed": 40,
-  "sort": [{ "country": "a" }, { "population": "d" }]
+  "sort": [{ "country": "a" }, { "population": "d" }],
+  "wrap": true
 }
 ```
 
@@ -434,6 +447,7 @@ MemGrid<City> grid = new MemGrid<>(data)
 | `columns_hidden` | columns that are present but not visible |
 | `width_fixed` | width of the fixed area as a percentage of the total width (15–60); deliberately not an absolute value, which would no longer suit after a change of device or orientation |
 | `sort` | sort criteria in the order they take effect, each entry a column name and `a`/`d` |
+| `wrap` | whether the text of data cells wraps; only takes effect after `wrappableText(true)` |
 
 `columns_fixed` and `order` carry **all** columns — the hidden ones included. Hiding therefore
 only changes visibility, not position and area: a column brought back stands where it stood

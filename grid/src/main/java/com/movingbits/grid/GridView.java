@@ -28,6 +28,11 @@ import java.util.List;
  * {@link #previousPage()}, {@link #setCurrentPage(int)} and
  * {@link #setOnPageChangedListener(OnPageChangedListener)} are provided for that.</p>
  *
+ * <p>Where the grid allows text to wrap ({@link Grid#wrappableText(boolean)}) and the user has
+ * not switched it off ({@link #toggleTextWrap()}), the data rows grow with their content up to
+ * three quarters of the visible height; with paging a page may then be taller than the screen
+ * and scrolls vertically.</p>
+ *
  * <p>When content is hidden at the boundary between the fixed and the freely scrolling area, a
  * vertical line in the theme's accent color appears there. It sits as an overlay above the
  * whole grid and therefore runs across the header row and all data rows without seams. In
@@ -217,6 +222,9 @@ public class GridView extends FrameLayout {
         }
         currentPage = target;
         reload();
+        // A page taller than the screen should start at its top, not where the last one was
+        // left.
+        body.scrollToPosition(0);
         notifyPageChanged();
     }
 
@@ -276,8 +284,8 @@ public class GridView extends FrameLayout {
         outState.putInt(STATE_SCROLL_FIXED, fixedSync.getScrollX());
         outState.putInt(STATE_SCROLL_BODY, bodySync.getScrollX());
         // With paging one page fills the height exactly; there is nothing to scroll to
-        // vertically.
-        if (!grid.isPaged()) {
+        // vertically - unless wrapping text lets it grow beyond.
+        if (isVerticallyScrollable()) {
             final int row = layoutManager.findFirstVisibleItemPosition();
             if (row != RecyclerView.NO_POSITION) {
                 outState.putInt(STATE_TOP_ROW, row);
@@ -430,7 +438,7 @@ public class GridView extends FrameLayout {
         content.addView(headerRow, 0, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         // With paging exactly one page fills the height; vertical scrolling falls away.
-        layoutManager.setScrollEnabled(!grid.isPaged());
+        layoutManager.setScrollEnabled(isVerticallyScrollable());
 
         currentPage = Math.max(0, Math.min(currentPage, getPageCount() - 1));
         adapter = new GridAdapter(grid, fixedSync, bodySync);
@@ -973,9 +981,13 @@ public class GridView extends FrameLayout {
     /**
      * Derives the row height from the height left over after the header row. Evaluated after
      * the layout pass, because the header row's height is only settled then.
+     *
+     * <p>Where wrapping is available the bounds for it are derived as well, whether it is
+     * switched on or not: the user may switch it at any time, and the change should not have
+     * to wait for another layout pass.</p>
      */
     private void updateRowHeights() {
-        if (grid == null || !grid.isPaged() || adapter == null) {
+        if (grid == null || adapter == null || !(grid.isPaged() || grid.isTextWrappable())) {
             return;
         }
         final int available = body.getHeight();
@@ -983,13 +995,57 @@ public class GridView extends FrameLayout {
             return;
         }
         lastBodyHeight = available;
-        final int[] heights = GridLayoutMath.distributeRowHeights(available, grid.getRowsPerPage());
+        final int[] heights = grid.isPaged() ? GridLayoutMath.distributeRowHeights(available, grid.getRowsPerPage()) : null;
+        final int wrappedMin = GridLayoutMath.minWrappedRowHeight(available, grid.getRowsPerPage());
+        final int wrappedMax = GridLayoutMath.maxWrappedRowHeight(available, wrappedMin);
         // Do not report from within the running layout pass.
         post(() -> {
             if (adapter != null) {
-                adapter.setRowHeights(heights);
+                adapter.setRowHeights(heights, wrappedMin, wrappedMax);
             }
         });
+    }
+
+    /** {@code true} when the data rows may be taller together than the visible height. */
+    private boolean isVerticallyScrollable() {
+        return grid != null && (!grid.isPaged() || grid.isTextWrapped());
+    }
+
+    // ------------------------------------------------------------- Wrapping
+
+    /** {@code true} when the text of data cells currently wraps onto as many lines as needed. */
+    public boolean isTextWrapped() {
+        return grid != null && grid.isTextWrapped();
+    }
+
+    /** Switches wrapping over to the other state; see {@link #setTextWrapped(boolean)}. */
+    public void toggleTextWrap() {
+        setTextWrapped(!isTextWrapped());
+    }
+
+    /**
+     * Switches the wrapping of text in data cells on or off. Meant for a control of the
+     * application; the Material symbol "format_text_wrap" is available in the library for that:
+     * {@code com.movingbits.grid.R.drawable.grid_ic_text_wrap}.
+     *
+     * <p>Only has an effect once {@link Grid#wrappableText(boolean)} has made wrapping
+     * available. The choice is reported through the configuration object.</p>
+     */
+    public void setTextWrapped(final boolean wrapped) {
+        if (grid == null || !grid.isTextWrappable() || grid.isTextWrapped() == wrapped) {
+            return;
+        }
+        grid.setTextWrapped(wrapped);
+        layoutManager.setScrollEnabled(isVerticallyScrollable());
+        // The rows change their heights entirely, so an offset into one of them means nothing
+        // any more; only the row itself is kept - and with a page that fits the screen again,
+        // not even that.
+        final int firstRow = isVerticallyScrollable() ? layoutManager.findFirstVisibleItemPosition() : 0;
+        if (adapter != null) {
+            adapter.refreshRows();
+        }
+        body.scrollToPosition(Math.max(0, firstRow));
+        notifyConfigurationChanged();
     }
 
     /**

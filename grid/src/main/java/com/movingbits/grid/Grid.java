@@ -81,6 +81,12 @@ public class Grid {
     private float fixedBoundaryFraction = DEFAULT_FIXED_BOUNDARY_FRACTION;
     private boolean fixedBoundaryAdjustable;
     private boolean alternatingRowColors;
+    private boolean textWrappable;
+    /**
+     * The user's choice, kept apart from {@link #textWrappable} so that it survives in the
+     * configuration object even while the application does not offer wrapping.
+     */
+    private boolean textWrapped = true;
 
     private OnCellClickListener cellClickListener;
     private OnCellClickListener cellLongClickListener;
@@ -451,6 +457,26 @@ public class Grid {
      */
     public Grid alternatingRowColors(final boolean alternating) {
         this.alternatingRowColors = alternating;
+        return this;
+    }
+
+    /**
+     * Lets the text of a data cell wrap onto as many lines as it needs. The default is
+     * {@code false}.
+     *
+     * <p>While wrapping is in effect the data rows are no longer equally tall: every row grows
+     * with its content, up to about three quarters of the visible height, beyond which the text
+     * ends in an ellipsis. With paging the computed row height stays the minimum, and since a
+     * page no longer has to fit onto the screen, it scrolls vertically.</p>
+     *
+     * <p>Only this call makes wrapping available; the user then switches it on and off through
+     * a control of the application that calls {@code GridView.toggleTextWrap()} – the Material
+     * symbol "format_text_wrap" is available in the library for that:
+     * {@code com.movingbits.grid.R.drawable.grid_ic_text_wrap}. The choice is part of the
+     * configuration object (field {@code wrap}); without one, wrapping starts switched on.</p>
+     */
+    public Grid wrappableText(final boolean wrappable) {
+        this.textWrappable = wrappable;
         return this;
     }
 
@@ -931,6 +957,32 @@ public class Grid {
     /** {@code true} when every other data row is tinted slightly. */
     public boolean hasAlternatingRowColors() {
         return alternatingRowColors;
+    }
+
+    /** {@code true} when the user may switch wrapping on and off. */
+    public boolean isTextWrappable() {
+        return textWrappable;
+    }
+
+    /** {@code true} when the text of data cells currently wraps onto as many lines as needed. */
+    public boolean isTextWrapped() {
+        return textWrappable && textWrapped;
+    }
+
+    /**
+     * The user's choice regardless of whether wrapping is available; it is what the
+     * configuration object stores.
+     */
+    boolean getTextWrapChoice() {
+        return textWrapped;
+    }
+
+    /**
+     * Takes over the user's choice. Without {@link #wrappableText(boolean)} it is only kept,
+     * not applied.
+     */
+    void setTextWrapped(final boolean wrapped) {
+        this.textWrapped = wrapped;
     }
 
     /** Number of pages; always 1 without paging. */

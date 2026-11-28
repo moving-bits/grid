@@ -24,6 +24,7 @@
     <string name="hint_cell_long">Long tap: %1$s, %2$s</string>
     <string name="config_columns">Hide/unhide, sort columns</string>
     <string name="search">Search</string>
+    <string name="text_wrap">Wrap text in cells on/off</string>
     <string name="hint_sorted_by">Sorted by %1$s</string>
     <string name="hint_sort_reset">Sorting reset</string>
     <string name="hint_title_long">Long tap on title: Column %1$d</string>

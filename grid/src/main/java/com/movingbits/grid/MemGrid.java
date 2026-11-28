@@ -310,6 +310,12 @@ public class MemGrid<T> extends Grid implements GridDataSource {
     }
 
     @Override
+    public MemGrid<T> wrappableText(final boolean wrappable) {
+        super.wrappableText(wrappable);
+        return this;
+    }
+
+    @Override
     public MemGrid<T> sortable(final boolean sortable) {
         super.sortable(sortable);
         return this;

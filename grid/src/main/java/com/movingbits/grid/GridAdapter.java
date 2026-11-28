@@ -20,6 +20,9 @@ final class GridAdapter extends RecyclerView.Adapter<GridAdapter.RowHolder> {
 
     private GridMetrics metrics;
     private int[] rowHeights;
+    /** Bounds of a row's height while text wraps; {@code -1} until the visible height is known. */
+    private int wrappedMinHeight = -1;
+    private int wrappedMaxHeight = -1;
     /** Hook for a long tap on a row's number; without one the number reacts to nothing. */
     private GridRowView.NumberTapListener numberTapListener;
     private int page;
@@ -52,12 +55,22 @@ final class GridAdapter extends RecyclerView.Adapter<GridAdapter.RowHolder> {
     }
 
     /**
-     * Takes over the row heights derived from the available height of a page.
+     * Takes over the row heights derived from the available height. Both sets are kept, so that
+     * switching wrapping on and off needs no further layout pass.
      *
-     * @param rowHeights height of each row of the page, or {@code null} without paging
+     * @param rowHeights       height of each row of the page, or {@code null} without paging
+     * @param wrappedMinHeight smallest row height while text wraps, {@code 0} for none
+     * @param wrappedMaxHeight largest row height while text wraps
      */
-    void setRowHeights(final int[] rowHeights) {
+    void setRowHeights(final int[] rowHeights, final int wrappedMinHeight, final int wrappedMaxHeight) {
         this.rowHeights = rowHeights;
+        this.wrappedMinHeight = wrappedMinHeight;
+        this.wrappedMaxHeight = wrappedMaxHeight;
+        notifyDataSetChanged();
+    }
+
+    /** Binds the visible rows anew, after wrapping has been switched on or off. */
+    void refreshRows() {
         notifyDataSetChanged();
     }
 
@@ -105,7 +118,16 @@ final class GridAdapter extends RecyclerView.Adapter<GridAdapter.RowHolder> {
         if (metrics != null) {
             row.applyMetrics(metrics);
         }
-        row.applyRowHeight(heightOf(position));
+        if (grid.isTextWrapped()) {
+            row.applyWrappedRowHeight(wrappedMinHeight, wrappedMaxHeight);
+        } else if (!grid.isPaged() && grid.isTextWrappable()) {
+            // Without paging a row would otherwise grow with its content anyway; switching
+            // wrapping off has to mean something there too. A largest height of 0 leaves
+            // exactly one line.
+            row.applyWrappedRowHeight(0, 0);
+        } else {
+            row.applyRowHeight(heightOf(position));
+        }
         row.bind(rows[position], firstRowIndex() + position);
     }
 
@@ -113,6 +135,14 @@ final class GridAdapter extends RecyclerView.Adapter<GridAdapter.RowHolder> {
     public int getItemCount() {
         if (metrics == null) {
             return 0;
+        }
+        if (grid.isTextWrapped()) {
+            // The bounds follow from the visible height, which is only known after the first
+            // layout pass.
+            if (wrappedMaxHeight < 0) {
+                return 0;
+            }
+            return grid.isPaged() ? Math.min(rows.length, grid.getRowsPerPage()) : rows.length;
         }
         if (!grid.isPaged()) {
             return rows.length;

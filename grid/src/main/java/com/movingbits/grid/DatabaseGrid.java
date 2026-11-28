@@ -1089,6 +1089,12 @@ public class DatabaseGrid extends Grid implements GridDataSource {
     }
 
     @Override
+    public DatabaseGrid wrappableText(final boolean wrappable) {
+        super.wrappableText(wrappable);
+        return this;
+    }
+
+    @Override
     public DatabaseGrid sortable(final boolean sortable) {
         super.sortable(sortable);
         return this;

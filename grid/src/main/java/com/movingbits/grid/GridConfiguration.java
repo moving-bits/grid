@@ -22,13 +22,17 @@ import org.json.JSONObject;
  *   "columns_fixed": [ "<name>" ],
  *   "columns_hidden": [ "<name>" ],
  *   "width_fixed": 60,
- *   "sort": [ { "<name>": "a|d" } ]
+ *   "sort": [ { "<name>": "a|d" } ],
+ *   "wrap": true
  * }
  * }</pre>
  *
  * <p>{@code width_fixed} is the share of the total width, in percent, that the fixed area
  * occupies at most – deliberately not an absolute value, which would no longer suit another
  * device or another orientation.</p>
+ *
+ * <p>{@code wrap} is the user's choice whether the text of data cells wraps; it only takes
+ * effect where the application offers wrapping through {@link Grid#wrappableText(boolean)}.</p>
  *
  * <p>Reading is forgiving: whatever is missing keeps its default; whatever is unknown or
  * invalid is skipped. A missing {@code columns_fixed} therefore leaves the boundary share set
@@ -47,6 +51,7 @@ public final class GridConfiguration {
     private static final String FIELD_HIDDEN = "columns_hidden";
     private static final String FIELD_SORT = "sort";
     private static final String FIELD_WIDTH_FIXED = "width_fixed";
+    private static final String FIELD_WRAP = "wrap";
 
     private static final String OPTION_TYPE = "t";
     private static final String OPTION_ALIGNMENT = "a";
@@ -103,6 +108,11 @@ public final class GridConfiguration {
         }
 
         applySort(grid, root.optJSONArray(FIELD_SORT));
+
+        // Only a real boolean counts; anything else leaves the choice as it is.
+        if (root.opt(FIELD_WRAP) instanceof Boolean wrap) {
+            grid.setTextWrapped(wrap);
+        }
 
         // The configuration object handed in at the start also settles the data order.
         grid.freezeDataOrder();
@@ -354,6 +364,7 @@ public final class GridConfiguration {
             root.put(FIELD_WIDTH_FIXED, Math.round(grid.getFixedBoundaryFraction() * 100f));
 
             root.put(FIELD_SORT, sortArray(grid));
+            root.put(FIELD_WRAP, grid.getTextWrapChoice());
         } catch (JSONException ignore) {
             return "{}";
         }

@@ -277,6 +277,43 @@ public class GridConfigurationTest {
     }
 
     @Test
+    public void wrappingIsOffUnlessTheApplicationOffersIt() {
+        assertFalse(grid().isTextWrappable());
+        assertFalse(grid().isTextWrapped());
+        // The stored choice alone does not switch it on.
+        assertFalse(grid().configuration("{\"wrap\":true}").isTextWrapped());
+    }
+
+    @Test
+    public void wrappingStartsSwitchedOnOnceOffered() {
+        assertTrue(grid().wrappableText(true).isTextWrapped());
+    }
+
+    @Test
+    public void theWrappingChoiceIsTakenOver() {
+        assertFalse(grid().wrappableText(true).configuration("{\"wrap\":false}").isTextWrapped());
+        // The order of the calls makes no difference.
+        assertFalse(grid().configuration("{\"wrap\":false}").wrappableText(true).isTextWrapped());
+        assertTrue(grid().wrappableText(true).configuration("{\"wrap\":true}").isTextWrapped());
+        // Anything but a boolean leaves the choice alone.
+        assertTrue(grid().wrappableText(true).configuration("{\"wrap\":\"no\"}").isTextWrapped());
+        assertTrue(grid().wrappableText(true).configuration("{}").isTextWrapped());
+    }
+
+    @Test
+    public void theWrappingChoiceIsWritten() throws Exception {
+        Grid grid = grid().wrappableText(true);
+        assertTrue(new JSONObject(grid.toConfigurationJson()).getBoolean("wrap"));
+
+        grid.setTextWrapped(false);
+        assertFalse(new JSONObject(grid.toConfigurationJson()).getBoolean("wrap"));
+
+        // Kept even while wrapping is not offered, so it is still there once it is again.
+        Grid notOffered = grid().configuration("{\"wrap\":false}");
+        assertFalse(new JSONObject(notOffered.toConfigurationJson()).getBoolean("wrap"));
+    }
+
+    @Test
     public void jsonThatCannotBeReadHasNoEffect() {
         Grid grid = grid().configuration("this is not JSON");
 

@@ -150,4 +150,19 @@ public class GridLayoutMathTest {
         assertEquals(5, GridLayoutMath.rowsOnPage(25, 2, 10));
         assertEquals(0, GridLayoutMath.rowsOnPage(25, 3, 10));
     }
+
+    @Test
+    public void aWrappedRowGrowsToThreeQuartersOfTheVisibleHeight() {
+        assertEquals(750, GridLayoutMath.maxWrappedRowHeight(1000, 100));
+        // Never below the height the row has anyway.
+        assertEquals(900, GridLayoutMath.maxWrappedRowHeight(1000, 900));
+        assertEquals(0, GridLayoutMath.maxWrappedRowHeight(-5, 0));
+    }
+
+    @Test
+    public void aWrappedRowKeepsThePageRowHeightAsItsMinimum() {
+        assertEquals(100, GridLayoutMath.minWrappedRowHeight(1004, 10));
+        // Without paging a row is as tall as its content.
+        assertEquals(0, GridLayoutMath.minWrappedRowHeight(1004, 0));
+    }
 }

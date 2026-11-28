@@ -363,6 +363,8 @@ final class GridRowView extends LinearLayout {
      */
     void applyRowHeight(final int heightPx) {
         setLayoutParamsHeight(this, heightPx);
+        // A row recycled from wrapping must not keep that mode's lower bound.
+        setMinimumHeight(0);
 
         applyCellHeight(numberCell, heightPx);
         numberCell.setMaxLines(1);
@@ -373,6 +375,40 @@ final class GridRowView extends LinearLayout {
                 applyCellHeight((TextView) cell, heightPx);
             }
         }
+    }
+
+    /**
+     * Lets the row grow with its content while text wraps. The upper bound is not set on the
+     * row but through the number of lines of every cell: that way a text too long for it ends
+     * in an ellipsis instead of being cut off in the middle of a line.
+     *
+     * @param minPx smallest row height, {@code 0} for as tall as the content
+     * @param maxPx largest row height
+     */
+    void applyWrappedRowHeight(final int minPx, final int maxPx) {
+        setLayoutParamsHeight(this, LayoutParams.WRAP_CONTENT);
+        setMinimumHeight(minPx);
+
+        applyWrappedCellHeight(numberCell, minPx, maxPx);
+        numberCell.setMaxLines(1);
+
+        for (int i = 0; i < cells.size(); i++) {
+            final View cell = cells.get(i);
+            if (cell instanceof TextView) {
+                applyWrappedCellHeight((TextView) cell, minPx, maxPx);
+            }
+        }
+    }
+
+    /**
+     * Gives a text cell the same padding it would have at the smallest row height – so a row
+     * whose text fits looks as it does without wrapping – and as many lines as the largest one
+     * holds.
+     */
+    private void applyWrappedCellHeight(final TextView text, final int minPx, final int maxPx) {
+        final int padding = minPx > 0 ? GridLayoutMath.verticalPadding(minPx, text.getLineHeight(), cellPadding) : cellPadding;
+        text.setPadding(text.getPaddingLeft(), padding, text.getPaddingRight(), padding);
+        text.setMaxLines(GridLayoutMath.maxLines(maxPx, 2 * padding, text.getLineHeight()));
     }
 
     /**

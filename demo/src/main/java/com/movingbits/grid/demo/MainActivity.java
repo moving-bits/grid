@@ -98,6 +98,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btColumConfig;
     private MaterialButton btSearch;
     private MaterialButton btSqlEditor;
+    private MaterialButton btTextWrap;
     private ColorStateList buttoncolorDefault;
     private int accentColor;
     private Toast hint;
@@ -207,6 +208,7 @@ public class MainActivity extends AppCompatActivity {
                 .onSearchChanged(searchConfig -> highlightButton(btSearch, !searchConfig.isEmpty()))
                 .rowsPerPage(ROWS_PER_PAGE)
                 .alternatingRowColors(true)
+                .wrappableText(true)
                 .adjustableFixedBoundary(true)
                 .onFixedBoundaryChanged(percent -> showHint(getString(R.string.hint_boundary, Math.round(percent * 100))))
                 .onItemClick((cell, city) -> showHint(getString(R.string.hint_cell_short, cell.rowIndex() + 1, cell.columnIndex() + 1, city.city())))
@@ -231,6 +233,7 @@ public class MainActivity extends AppCompatActivity {
                 .onSearchChanged(searchConfig -> highlightButton(btSearch, !searchConfig.isEmpty()))
                 .rowsPerPage(ROWS_PER_PAGE)
                 .alternatingRowColors(true)
+                .wrappableText(true)
                 .adjustableFixedBoundary(true)
                 .onFixedBoundaryChanged(percent -> showHint(getString(R.string.hint_boundary, Math.round(percent * 100))))
                 .onItemClick((cell, city) -> showHint(getString(R.string.hint_cell_short, cell.rowIndex() + 1, cell.columnIndex() + 1, city.getMountain())))
@@ -262,6 +265,7 @@ public class MainActivity extends AppCompatActivity {
                 .onSearchChanged(searchConfig -> highlightButton(btSearch, !searchConfig.isEmpty()))
                 .rowsPerPage(ROWS_PER_PAGE)
                 .alternatingRowColors(true)
+                .wrappableText(true)
                 .adjustableFixedBoundary(true)
                 .onFixedBoundaryChanged(percent -> showHint(getString(R.string.hint_boundary, Math.round(percent * 100))))
                 .onRowAction(this::askDeleteRow)
@@ -302,6 +306,7 @@ public class MainActivity extends AppCompatActivity {
                 .onSearchChanged(searchConfig -> highlightButton(btSearch, !searchConfig.isEmpty()))
                 .rowsPerPage(ROWS_PER_PAGE)
                 .alternatingRowColors(true)
+                .wrappableText(true)
                 .adjustableFixedBoundary(true)
                 .onFixedBoundaryChanged(percent -> showHint(getString(R.string.hint_boundary, Math.round(percent * 100))))
                 .onCellLongClick(this::showCell)
@@ -413,6 +418,8 @@ public class MainActivity extends AppCompatActivity {
         gridView.refresh();
         highlightButton(btColumConfig, grid().hasHiddenColumns());
         highlightButton(btSearch, grid().isSearching());
+        // Every table stores a wrapping choice of its own.
+        highlightButton(btTextWrap, grid().isTextWrapped());
         // A table on display is no statement result.
         highlightButton(btSqlEditor, false);
         showHint(getString(R.string.hint_table_selected, table));
@@ -618,6 +625,14 @@ public class MainActivity extends AppCompatActivity {
         btSearch = findViewById(R.id.button_search);
         btColumConfig.setOnClickListener(v -> gridView.showColumnSettings());
         btSearch.setOnClickListener(v -> gridView.showSearch());
+        // Only offered where the grid allows wrapping; the choice lands in the configuration
+        // object and is stored along with it.
+        btTextWrap = findViewById(R.id.button_textWrap);
+        btTextWrap.setVisibility(grid().isTextWrappable() ? View.VISIBLE : View.GONE);
+        btTextWrap.setOnClickListener(v -> {
+            gridView.toggleTextWrap();
+            highlightButton(btTextWrap, gridView.isTextWrapped());
+        });
 
         // The table selection belongs to both database demos; the SQL editor demo shows a
         // table or the result of a statement and switches between the two whenever it likes.
@@ -632,6 +647,7 @@ public class MainActivity extends AppCompatActivity {
         highlightButton(btColumConfig, grid().hasHiddenColumns());
         highlightButton(btSearch, grid().isSearching());
         highlightButton(btSqlEditor, sqlGrid != null && sqlGrid.getQuery() != null);
+        highlightButton(btTextWrap, grid().isTextWrapped());
 
         gridView.setOnPageChangedListener((page, numPages) -> {
             tvPageNumOfNum.setText(getString(R.string.pageNumOfNum, page + 1, numPages));
