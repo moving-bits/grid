@@ -1,0 +1,104 @@
+11-28 09:12:03.104  1203  1203 I ActivityManager: Start proc 4711:com.example.notes/u0a187 for pre-top-activity {com.example.notes/com.example.notes.MainActivity}
+11-28 09:12:03.490  4711  4711 I example.notes: Late-enabling -Xcheck:jni
+11-28 09:12:03.697  4711  4711 I example.notes: Using CollectorTypeCC GC.
+11-28 09:12:04.100  4711  4711 D ProfileInstaller: Installing profile for com.example.notes
+11-28 09:12:04.155  4711  4711 W example.notes: Unexpected CPU variant for x86_64 using defaults: x86_64
+11-28 09:12:04.468  4711  4711 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10187; state: ENABLED
+11-28 09:12:04.999  4711  4711 I NotesApp: Application created, build 2.4.1 (241), flavor release
+11-28 09:12:05.346  4711  4731 D NotesDatabase: Opening database /data/user/0/com.example.notes/databases/notes.db
+11-28 09:12:05.890  4711  4731 I NotesDatabase: Database version 7 found, no migration necessary
+11-28 09:12:06.214  4711  4731 D NotesDatabase: PRAGMA journal_mode=WAL
+11-28 09:12:06.487  4711  4711 D MainActivity: onCreate: savedInstanceState=null
+11-28 09:12:07.176  4711  4711 D MainActivity: onStart
+11-28 09:12:07.581  4711  4711 D MainActivity: onResume
+11-28 09:12:08.321  4711  4744 D OpenGLRenderer: RenderThread started, using EGL 1.5, vendor Android, renderer Android Emulator OpenGL ES Translator (Google SwiftShader)
+11-28 09:12:08.948  4711  4744 I Gralloc4: mapper 4.x is not supported
+11-28 09:12:09.303  4711  4711 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+11-28 09:12:09.385  4711  4731 D NoteRepository: Loaded 128 notes in 46 ms
+11-28 09:12:09.713  4711  4731 D NoteRepository: Loaded 12 labels in 3 ms
+11-28 09:12:09.716  4711  4711 D NoteListAdapter: submitList: 128 items, diff computed in 7 ms
+11-28 09:12:10.001  1203  1229 I ActivityTaskManager: Displayed com.example.notes/.MainActivity for user 0: +812ms
+11-28 09:12:10.667  4711  4752 I SyncWorker: Starting sync for account user@example.com
+11-28 09:12:11.398  4711  4752 D OkHttp  : --> GET https://sync.example.com/api/v2/notes?since=2026-11-27T18%3A04%3A11Z&limit=200&include_deleted=true
+11-28 09:12:11.509  4711  4752 D OkHttp  : <-- 200 OK https://sync.example.com/api/v2/notes?since=2026-11-27T18%3A04%3A11Z&limit=200&include_deleted=true (312ms, 18.4 kB body)
+11-28 09:12:11.661  4711  4752 I SyncWorker: Received 14 changed notes, 2 deleted notes
+11-28 09:12:12.167  4711  4731 D NoteRepository: Applied 16 remote changes in a single transaction
+11-28 09:12:12.309  4711  4752 I SyncWorker: Sync finished successfully after 402 ms
+11-28 09:12:13.001  4711  4711 D NoteListAdapter: submitList: 140 items, diff computed in 5 ms
+11-28 09:12:13.581  1203  1287 I WindowManager: WIN DEATH: Window{3fa1c2e u0 com.android.launcher3/com.android.launcher3.Launcher}
+11-28 09:12:13.951  4711  4711 D MainActivity: onNoteClicked: id=4711-0042
+11-28 09:12:14.757  4711  4711 D EditorActivity: onCreate: noteId=4711-0042
+11-28 09:12:15.600  4711  4711 D EditorActivity: onResume
+11-28 09:12:15.957  4711  4711 W EditorActivity: Spell checker not available for locale de_AT, falling back to de_DE
+11-28 09:12:16.094  4711  4711 D InputMethodManager: showSoftInput() view=com.example.notes.editor.NoteEditText{8c1f2ab VFED..CL. .F....ID 0,0-1080,1835 #7f0a01b2 app:id/editor_text} flags=0 reason=SHOW_SOFT_INPUT
+11-28 09:12:16.869  4711  4711 D AutoSave: Scheduled auto save in 2000 ms
+11-28 09:12:16.997  4711  4711 D AutoSave: Scheduled auto save in 2000 ms
+11-28 09:12:17.650  4711  4731 D NoteRepository: Saved note 4711-0042 (1342 characters, 3 attachments)
+11-28 09:12:18.365  4711  4711 I AttachmentPicker: User picked content://com.android.providers.media.documents/document/image%3A1000000123
+11-28 09:12:19.208  4711  4763 D ImageDecoder: Decoding 4032x3024 JPEG with sample size 4
+11-28 09:12:19.273  4711  4763 W ImageDecoder: EXIF orientation 6 found, rotating thumbnail by 90 degrees
+11-28 09:12:19.299  4711  4763 D AttachmentStore: Stored thumbnail /data/user/0/com.example.notes/files/attachments/4711-0042/thumb_0003.webp (38 kB)
+11-28 09:12:19.720  4711  4711 D AutoSave: Scheduled auto save in 2000 ms
+11-28 09:12:20.170  4711  4731 D NoteRepository: Saved note 4711-0042 (1388 characters, 4 attachments)
+11-28 09:12:20.436  4711  4711 D EditorActivity: onPause
+11-28 09:12:21.183  4711  4711 D MainActivity: onResume
+11-28 09:12:22.053  4711  4752 I SyncWorker: Starting sync for account user@example.com
+11-28 09:12:22.449  4711  4752 D OkHttp  : --> PUT https://sync.example.com/api/v2/notes/4711-0042
+11-28 09:12:23.078  4711  4752 D OkHttp  : <-- 409 Conflict https://sync.example.com/api/v2/notes/4711-0042 (188ms, 612-byte body)
+11-28 09:12:23.323  4711  4752 W SyncWorker: Conflict for note 4711-0042: remote revision 17 is newer than local base revision 15; keeping both versions and asking the user to merge them
+11-28 09:12:23.995  4711  4711 I ConflictNotifier: Posted notification 3 for 1 conflicting note
+11-28 09:12:24.210  4711  4752 I SyncWorker: Sync finished with 1 conflict after 251 ms
+11-28 09:12:24.833  1203  1458 D ConnectivityService: NetworkAgentInfo [WIFI () - 104] validation passed
+11-28 09:12:25.215  1203  1458 I ConnectivityService: Network 104 lost: switching default network to 105 (MOBILE)
+11-28 09:12:25.368  4711  4752 I SyncWorker: Network changed, rescheduling sync with constraints NetworkType.UNMETERED
+11-28 09:12:26.032  4711  4711 D MainActivity: onSearchRequested: query=""
+11-28 09:12:26.920  4711  4711 D SearchController: Query "einkauf" matched 6 notes in 12 ms
+11-28 09:12:27.428  4711  4711 D SearchController: Query "einkaufsliste" matched 2 notes in 9 ms
+11-28 09:12:27.780  4711  4711 D MainActivity: onNoteClicked: id=4711-0007
+11-28 09:12:28.659  4711  4711 D EditorActivity: onCreate: noteId=4711-0007
+11-28 09:12:29.314  4711  4731 E NoteRepository: Failed to load attachment 4711-0007/scan_0001.pdf
+11-28 09:12:29.897  4711  4731 E NoteRepository: java.io.FileNotFoundException: /data/user/0/com.example.notes/files/attachments/4711-0007/scan_0001.pdf: open failed: ENOENT (No such file or directory)
+11-28 09:12:30.292  4711  4731 E NoteRepository:     at libcore.io.IoBridge.open(IoBridge.java:574)
+11-28 09:12:31.173  4711  4731 E NoteRepository:     at java.io.FileInputStream.<init>(FileInputStream.java:160)
+11-28 09:12:31.572  4711  4731 E NoteRepository:     at com.example.notes.data.AttachmentStore.open(AttachmentStore.java:88)
+11-28 09:12:31.965  4711  4731 E NoteRepository:     at com.example.notes.data.NoteRepository.loadAttachments(NoteRepository.java:214)
+11-28 09:12:32.112  4711  4731 E NoteRepository:     at com.example.notes.data.NoteRepository.lambda$load$3(NoteRepository.java:131)
+11-28 09:12:32.377  4711  4731 E NoteRepository:     at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+11-28 09:12:32.832  4711  4731 E NoteRepository:     at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-28 09:12:33.221  4711  4731 E NoteRepository:     at java.lang.Thread.run(Thread.java:1012)
+11-28 09:12:33.555  4711  4731 W NoteRepository: Marking attachment scan_0001.pdf of note 4711-0007 as missing; it will be downloaded again on the next sync
+11-28 09:12:33.938  4711  4711 D EditorActivity: onResume
+11-28 09:12:34.733  4711  4711 D EditorActivity: onPause
+11-28 09:12:34.752  4711  4711 D MainActivity: onResume
+11-28 09:12:35.205  4711  4711 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+11-28 09:12:35.820  4711  4711 W StrictMode: StrictMode policy violation; ~duration=58 ms: android.os.strictmode.DiskReadViolation at com.example.notes.ui.NoteListAdapter.onBindViewHolder(NoteListAdapter.java:97)
+11-28 09:12:36.119  4711  4711 D MainActivity: onSwiped: id=4711-0031 direction=START
+11-28 09:12:36.501  4711  4731 D NoteRepository: Moved note 4711-0031 to trash
+11-28 09:12:36.799  4711  4711 D UndoBar : Showing undo for 4711-0031, timeout 4000 ms
+11-28 09:12:37.183  4711  4711 D UndoBar : Undo for 4711-0031 expired
+11-28 09:12:37.229  1203  1229 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=text/plain flg=0x1 cmp=com.android.intentresolver/.ChooserActivity} from uid 10187
+11-28 09:12:38.006  4711  4711 D ShareHelper: Sharing note 4711-0042 as text/plain (1388 characters)
+11-28 09:12:38.369  4711  4711 D MainActivity: onPause
+11-28 09:12:39.259  4711  4711 D MainActivity: onStop
+11-28 09:12:39.977  1203  1287 I ActivityManager: Killing 3988:com.android.gallery3d/u0a64 (adj 975): empty for 1803s
+11-28 09:12:40.870  4711  4711 D MainActivity: onRestart
+11-28 09:12:41.577  4711  4711 D MainActivity: onStart
+11-28 09:12:41.998  4711  4711 D MainActivity: onResume
+11-28 09:12:42.782  4711  4752 I SyncWorker: Starting sync for account user@example.com
+11-28 09:12:42.841  4711  4752 D OkHttp  : --> GET https://sync.example.com/api/v2/notes?since=2026-11-28T09%3A12%3A40Z&limit=200&include_deleted=true
+11-28 09:12:43.742  4711  4752 E OkHttp  : <-- HTTP FAILED: java.net.SocketTimeoutException: timeout after 15000 ms while reading the response from sync.example.com/203.0.113.17:443
+11-28 09:12:43.994  4711  4752 W SyncWorker: Sync attempt 1 failed (SocketTimeoutException), retrying in 30 s with exponential back-off
+11-28 09:12:44.225  4711  4752 I SyncWorker: Starting sync for account user@example.com
+11-28 09:12:44.911  4711  4752 D OkHttp  : --> GET https://sync.example.com/api/v2/notes?since=2026-11-28T09%3A12%3A40Z&limit=200&include_deleted=true
+11-28 09:12:45.055  4711  4752 D OkHttp  : <-- 200 OK https://sync.example.com/api/v2/notes?since=2026-11-28T09%3A12%3A40Z&limit=200&include_deleted=true (284ms, 2.1 kB body)
+11-28 09:12:45.409  4711  4752 I SyncWorker: Received 1 changed note, 0 deleted notes
+11-28 09:12:45.586  4711  4752 I SyncWorker: Sync finished successfully after 297 ms
+11-28 09:12:45.667  4711  4711 V NoteListAdapter: onBindViewHolder: position=0 id=4711-0042
+11-28 09:12:46.080  4711  4711 V NoteListAdapter: onBindViewHolder: position=1 id=4711-0007
+11-28 09:12:46.479  4711  4711 V NoteListAdapter: onBindViewHolder: position=2 id=4711-0013
+11-28 09:12:47.182  1203  1203 W ActivityManager: Slow operation: 112ms so far, now at startProcess: done starting proc!
+11-28 09:12:47.711  4711  4711 D MainActivity: onTrimMemory: level=TRIM_MEMORY_UI_HIDDEN
+11-28 09:12:48.312  4711  4711 D MainActivity: onPause
+11-28 09:12:49.036  4711  4711 D MainActivity: onStop
+11-28 09:12:49.849  4711  4711 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4763 (ImageDecoder), pid 4711 (example.notes)
+11-28 09:12:50.668  1203  1287 I ActivityManager: Process com.example.notes (pid 4711) has died: cch CRE

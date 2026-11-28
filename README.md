@@ -7,7 +7,7 @@ without Kotlin and without Compose.
 | Module  | Content                                                                   |
 |---------|---------------------------------------------------------------------------|
 | `:grid` | The library (`com.movingbits.grid`)                                       |
-| `:demo` | Sample application: two demos from memory, one from a database            |
+| `:demo` | Sample application: three demos from memory (one of them a logcat file with wrapping text), one from a database, one SQL editor |
 
 Android API 24 at minimum, built with AGP 8.13 / Gradle 8.14 / JDK 17.
 

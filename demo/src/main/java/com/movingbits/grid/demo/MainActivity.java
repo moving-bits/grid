@@ -1,5 +1,6 @@
 package com.movingbits.grid.demo;
 
+import com.movingbits.grid.CellAlignment;
 import com.movingbits.grid.CellRef;
 import com.movingbits.grid.ColumnType;
 import com.movingbits.grid.DatabaseGrid;
@@ -38,6 +39,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String CONFIG_STRING_CITIES = "config_cities";
     private static final String CONFIG_STRING_MOUNTAINS = "config_mountains";
     private static final String CONFIG_STRING_DATABASE = "config_database";
+    private static final String CONFIG_STRING_LOGCAT = "config_logcat";
 
     /** Where the demo keeps the statements of the SQL editor, and how many of them. */
     private static final String SNIPPETS = "sql_snippets";
@@ -88,6 +92,14 @@ public class MainActivity extends AppCompatActivity {
     """;
     private static final String DEMO_CONFIG_MOUNTAINS = "{}";
     private static final String DEMO_CONFIG_DATABASE = "{}";
+    /** The date rarely matters within one log; it is hidden but can be brought back. */
+    private static final String DEMO_CONFIG_LOGCAT = """
+            {
+                "columns_fixed":["time"],
+                "columns_hidden":["date"],
+                "order":["*"]
+            }
+    """;
 
     private GridView gridView;
     /** Set while the database demo is running; {@code null} otherwise. */
@@ -104,7 +116,7 @@ public class MainActivity extends AppCompatActivity {
     private Toast hint;
 
     /** The demos on offer; the stored state names the one that is running. */
-    private enum Demo { CITIES, MOUNTAINS, DATABASE, SQLEDITOR }
+    private enum Demo { CITIES, MOUNTAINS, DATABASE, SQLEDITOR, LOGCAT }
 
     /** The demo currently on screen; {@code null} while the selection is showing. */
     private Demo runningDemo;
@@ -119,6 +131,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.demo_mountains).setOnClickListener(view -> runDemo(Demo.MOUNTAINS, null));
         findViewById(R.id.demo_database).setOnClickListener(view -> runDemo(Demo.DATABASE, null));
         findViewById(R.id.demo_sqleditor).setOnClickListener(view -> runDemo(Demo.SQLEDITOR, null));
+        findViewById(R.id.demo_logcat).setOnClickListener(view -> runDemo(Demo.LOGCAT, null));
 
         // After a change of screen orientation the demo carries on where it left off.
         final Demo running = getDemoFrom(savedInstanceState);
@@ -182,6 +195,7 @@ public class MainActivity extends AppCompatActivity {
             case MOUNTAINS -> initMemDemoMountains();
             case DATABASE -> initDatabaseDemo();
             case SQLEDITOR -> initSqlEditorDemo();
+            case LOGCAT -> initLogcatDemo();
         };
         databaseGrid = grid instanceof DatabaseGrid database ? database : null;
         sqlGrid = grid instanceof SqlGrid sql ? sql : null;
@@ -240,6 +254,51 @@ public class MainActivity extends AppCompatActivity {
                 .onItemLongClick((cell, city) -> showHint(getString(R.string.hint_cell_long, city.getMountain(), city.getCountry())))
                 .onSortChanged(order -> showHint(addSortIndicator(order)))
                 .onHeaderLongClick(column -> showHint(getString(R.string.hint_title_long, column + 1)));
+    }
+
+    /**
+     * The logcat demo: a dummy log out of the assets, read once per start. Its messages are of
+     * very different length, which is what wrapping text is made for.
+     */
+    private Grid initLogcatDemo() {
+        return new MemGrid<>(readDemoLog())
+                .column(new MemColumn<>(getString(R.string.col_date), LogEntry::date).name("date").readOnly(true).widthDp(56f))
+                .column(new MemColumn<>(getString(R.string.col_time), LogEntry::time).name("time").readOnly(true).widthDp(104f)
+                        .comparator(LogEntry.BY_TIMESTAMP))
+                .column(new MemColumn<>(getString(R.string.col_pid), LogEntry::getPidAsString).name("pid").readOnly(true).widthDp(52f)
+                        .type(ColumnType.INTEGER))
+                .column(new MemColumn<>(getString(R.string.col_tid), LogEntry::getTidAsString).name("tid").readOnly(true).widthDp(52f)
+                        .type(ColumnType.INTEGER))
+                .column(new MemColumn<>(getString(R.string.col_level), LogEntry::getLevelAsString).name("level").readOnly(true).widthDp(48f)
+                        .align(CellAlignment.CENTER)
+                        .comparator(LogEntry.BY_SEVERITY))
+                .column(new MemColumn<>(getString(R.string.col_tag), LogEntry::tag).name("tag").readOnly(true).widthDp(140f))
+                .column(new MemColumn<>(getString(R.string.col_message), LogEntry::message).name("message").readOnly(true).widthDp(320f))
+                .configuration(loadConfiguration(CONFIG_STRING_LOGCAT, DEMO_CONFIG_LOGCAT))
+                .onConfigurationChanged(json -> {
+                    storeConfiguration(CONFIG_STRING_LOGCAT, json);
+                    highlightButton(btColumConfig, grid().hasHiddenColumns());
+                })
+                .onSearchChanged(searchConfig -> highlightButton(btSearch, !searchConfig.isEmpty()))
+                .rowsPerPage(ROWS_PER_PAGE)
+                .alternatingRowColors(true)
+                .wrappableText(true)
+                .adjustableFixedBoundary(true)
+                .onFixedBoundaryChanged(percent -> showHint(getString(R.string.hint_boundary, Math.round(percent * 100))))
+                .onSortChanged(order -> showHint(addSortIndicator(order)))
+                // Every column is read-only, so this shows the full text instead of an editor.
+                .onCellLongClick(this::showCell);
+    }
+
+    /** The dummy log out of the assets; empty when it cannot be read. */
+    private List<LogEntry> readDemoLog() {
+        try (InputStream input = getAssets().open(LogcatFile.DEMO_ASSET)) {
+            return LogcatFile.read(input);
+        } catch (IOException e) {
+            Log.e(LOGTAG, "reading " + LogcatFile.DEMO_ASSET + " failed", e);
+            showHint(getString(R.string.hint_log_not_read));
+            return new ArrayList<>();
+        }
     }
 
     /**

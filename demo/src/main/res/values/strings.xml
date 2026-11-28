@@ -5,6 +5,7 @@
     <string name="demo_mountains">Demo: Mountains</string>
     <string name="demo_database">Demo: Database</string>
     <string name="demo_sqleditor">Demo: SQL editor</string>
+    <string name="demo_logcat">Demo: Logcat</string>
 
     <string name="previous">Previous</string>
     <string name="next">Next</string>
@@ -19,6 +20,14 @@
     <string name="col_lat">Latitude</string>
     <string name="col_lon">Longitude</string>
     <string name="col_first">First</string>
+    <string name="col_date">Date</string>
+    <string name="col_time">Time</string>
+    <string name="col_pid">PID</string>
+    <string name="col_tid">TID</string>
+    <string name="col_level">Level</string>
+    <string name="col_tag">Tag</string>
+    <string name="col_message">Message</string>
+    <string name="hint_log_not_read">Log file could not be read</string>
 
     <string name="hint_cell_short">Row %1$d, Column %2$d – City %3$s</string>
     <string name="hint_cell_long">Long tap: %1$s, %2$s</string>
