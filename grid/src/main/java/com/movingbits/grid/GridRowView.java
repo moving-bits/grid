@@ -61,6 +61,9 @@ final class GridRowView extends LinearLayout {
         void onNumberLongTapped(int rowIndex);
     }
 
+    /** How far an edge may lie past the end of its area and still count as sitting at it. */
+    private static final float EDGE_ROUNDING_SLACK_PX = 1f;
+
     private final Grid grid;
     private final boolean header;
     private final HeaderTapListener headerTapListener;
@@ -265,7 +268,7 @@ final class GridRowView extends LinearLayout {
             if (Float.isNaN(edge)) {
                 continue;
             }
-            final float distance = Math.abs(edge - x);
+            final float distance = GridLayoutMath.edgeTouchDistance(x, edge, tolerance, areaOf(i).getRight());
             if (distance <= shortest) {
                 shortest = distance;
                 nearest = i;
@@ -286,9 +289,38 @@ final class GridRowView extends LinearLayout {
         if (columnIndex < 0 || columnIndex >= cells.size()) {
             return Float.NaN;
         }
-        final View area = columnIndex < grid.getFixedColumnCount() ? fixedArea : scrollArea;
+        final View area = areaOf(columnIndex);
         final float edge = area.getLeft() - area.getScrollX() + cells.get(columnIndex).getRight();
-        return edge < area.getLeft() || edge > area.getRight() ? Float.NaN : edge;
+        if (edge < area.getLeft() || edge > area.getRight() + EDGE_ROUNDING_SLACK_PX) {
+            return Float.NaN;
+        }
+        // Widths are computed as floats but laid out in whole pixels; an edge meant to sit at
+        // the end of its area may land one pixel past it and must not vanish because of that.
+        return Math.min(edge, area.getRight());
+    }
+
+    /**
+     * Whether a column's right edge sits at the end of its area: the last column scrolled fully
+     * into view, or one that fills the remaining width.
+     */
+    boolean isColumnEdgeAtAreaEnd(final int columnIndex) {
+        final float edge = columnEdgeX(columnIndex);
+        return !Float.isNaN(edge) && edge >= areaOf(columnIndex).getRight() - EDGE_ROUNDING_SLACK_PX;
+    }
+
+    /**
+     * Scroll position of a column's area at which the column's right edge sits exactly at the
+     * end of the area – or 0 when the area's content is not wider than the area.
+     */
+    int scrollXForEdgeAtAreaEnd(final int columnIndex) {
+        if (columnIndex < 0 || columnIndex >= cells.size()) {
+            return 0;
+        }
+        return Math.max(0, cells.get(columnIndex).getRight() - areaOf(columnIndex).getWidth());
+    }
+
+    private View areaOf(final int columnIndex) {
+        return columnIndex < grid.getFixedColumnCount() ? fixedArea : scrollArea;
     }
 
     /** Sets the source for the row index; without one the value bound last applies. */

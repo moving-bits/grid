@@ -2,13 +2,16 @@ package com.movingbits.grid;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -115,8 +118,26 @@ public class GridView extends FrameLayout {
     /** Column whose width is currently being dragged; -1 when none is. */
     private int resizeColumn = -1;
     private float resizeDownRawX;
+    private float resizeDownX;
     private float resizeEdgeStartX;
     private float resizeStartWidth;
+    /** Whether the dragged edge sat at the end of its area when the gesture began. */
+    private boolean resizeEdgeAtAreaEnd;
+    /** Shows the width while the edge is dragged; the edge alone stops at the grid's end. */
+    private TextView resizeLabel;
+
+    /** Width added while the finger rests at the right end of the grid. */
+    private float resizeGrowth;
+    private float resizeLastX;
+    private float resizeLastRawX;
+    private boolean autoGrowArmed;
+    private boolean autoGrowScheduled;
+    private long autoGrowLastTime;
+    private final Runnable autoGrowStep = this::autoGrowStep;
+    private int autoGrowZone;
+    private float autoGrowMaxSpeed;
+    /** Keeps the stroke of the edge on screen when the edge is clamped to the grid's end. */
+    private float columnEdgeInset;
 
     public GridView(final Context context) {
         super(context);
@@ -160,8 +181,19 @@ public class GridView extends FrameLayout {
         columnEdge = new HorizontalSeparatorView(getContext());
         addView(columnEdge, new LayoutParams(gutterWidth, LayoutParams.MATCH_PARENT));
 
+        resizeLabel = new TextView(getContext());
+        resizeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        resizeLabel.setPadding(GridStyle.dp(getContext(), 6f), GridStyle.dp(getContext(), 2f),
+                GridStyle.dp(getContext(), 6f), GridStyle.dp(getContext(), 2f));
+        resizeLabel.setVisibility(INVISIBLE);
+        addView(resizeLabel, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+        applyResizeLabelColors(GridStyle.themeAccent(this), GridStyle.themeSurface(this));
+
         boundaryTouchRadius = GridStyle.dp(getContext(), GridStyle.BOUNDARY_TOUCH_WIDTH_DP) / 2;
         columnEdgeTouchRadius = GridStyle.dp(getContext(), GridStyle.COLUMN_EDGE_TOUCH_WIDTH_DP) / 2;
+        autoGrowZone = GridStyle.dp(getContext(), GridStyle.COLUMN_AUTO_GROW_ZONE_DP);
+        autoGrowMaxSpeed = GridStyle.COLUMN_AUTO_GROW_MAX_SPEED_DP * GridStyle.density(getContext());
+        columnEdgeInset = GridStyle.dp(getContext(), GridStyle.BOUNDARY_WIDTH_ACTIVE_DP) / 2f;
         touchSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
 
         // Both positions influence the arrows as well as the visibility of the line: the fixed
@@ -475,6 +507,15 @@ public class GridView extends FrameLayout {
         setBackgroundColor(colors.surface(this));
         boundary.applyColors(colors);
         columnEdge.applyColors(colors);
+        applyResizeLabelColors(colors.accent(this), colors.surface(this));
+    }
+
+    private void applyResizeLabelColors(final int background, final int text) {
+        final GradientDrawable shape = new GradientDrawable();
+        shape.setColor(background);
+        shape.setCornerRadius(GridStyle.dp(getContext(), 4f));
+        resizeLabel.setBackground(shape);
+        resizeLabel.setTextColor(text);
     }
 
     /**
@@ -676,7 +717,9 @@ public class GridView extends FrameLayout {
         columnCandidate = true;
         resizeColumn = column;
         resizeDownRawX = event.getRawX();
+        resizeDownX = event.getX();
         resizeEdgeStartX = headerLeft() + edge;
+        resizeEdgeAtAreaEnd = headerRow.isColumnEdgeAtAreaEnd(column);
         resizeStartWidth = metrics.columnWidths[column];
         // As with the area boundary, a little ahead of the standard moment so that a long press
         // on the header cell running at the same time does not fire as well.
@@ -699,7 +742,14 @@ public class GridView extends FrameLayout {
         if (columnResizing) {
             return switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_MOVE -> {
-                    columnEdge.setCenterX(resizeEdgeStartX + (draggedWidth(event.getRawX()) - resizeStartWidth));
+                    resizeLastX = event.getX();
+                    resizeLastRawX = event.getRawX();
+                    if (!autoGrowArmed && resizeLastX - resizeDownX
+                            >= GridLayoutMath.autoGrowArmDistance(resizeDownX, gridEnd(), touchSlop / 2f)) {
+                        autoGrowArmed = true;
+                    }
+                    updateResizeDisplay();
+                    scheduleAutoGrowIfNeeded();
                     yield true;
                 }
                 case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -737,9 +787,14 @@ public class GridView extends FrameLayout {
             return;
         }
         columnResizing = true;
-        columnEdge.setCenterX(resizeEdgeStartX);
+        resizeGrowth = 0f;
+        resizeLastX = resizeDownX;
+        resizeLastRawX = resizeDownRawX;
+        autoGrowArmed = false;
         columnEdge.setActive(true);
         columnEdge.setVisibility(VISIBLE);
+        resizeLabel.setVisibility(VISIBLE);
+        updateResizeDisplay();
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         super.requestDisallowInterceptTouchEvent(false);
         getParent().requestDisallowInterceptTouchEvent(true);
@@ -753,7 +808,69 @@ public class GridView extends FrameLayout {
      */
     private float draggedWidth(final float rawX) {
         final float minWidth = ColumnWidth.MIN_WIDTH_DP * GridStyle.density(getContext());
-        return Math.max(minWidth, resizeStartWidth + (rawX - resizeDownRawX));
+        return Math.max(minWidth, resizeStartWidth + resizeGrowth + (rawX - resizeDownRawX));
+    }
+
+    /** Right end of the header row within the grid – as far as a finger can drag an edge. */
+    private float gridEnd() {
+        return headerLeft() + headerRow.getWidth();
+    }
+
+    /**
+     * Moves the edge and the width label to the current state of the gesture. Once the column
+     * has grown past the grid's end the edge stays there; the label keeps telling the width.
+     */
+    private void updateResizeDisplay() {
+        final float width = draggedWidth(resizeLastRawX);
+        final float center = Math.min(resizeEdgeStartX + (width - resizeStartWidth), gridEnd() - columnEdgeInset);
+        columnEdge.setCenterX(center);
+
+        resizeLabel.setText(getContext().getString(R.string.grid_column_width_dp,
+                Math.round(width / GridStyle.density(getContext()))));
+        // Measured right away: the label's own layout pass only follows with the next frame,
+        // and it is to sit next to the edge already in this one.
+        final int unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        resizeLabel.measure(unspecified, unspecified);
+        final float gap = GridStyle.dp(getContext(), 4f);
+        resizeLabel.setTranslationX(Math.max(headerLeft(), center - gap - resizeLabel.getMeasuredWidth()));
+        resizeLabel.setTranslationY(content.getTop() + headerRow.getTop()
+                + (headerRow.getHeight() - resizeLabel.getMeasuredHeight()) / 2f);
+    }
+
+    private float currentAutoGrowSpeed() {
+        if (!autoGrowArmed) {
+            return 0f;
+        }
+        return GridLayoutMath.autoGrowSpeed(resizeLastX, gridEnd(), autoGrowZone, autoGrowMaxSpeed);
+    }
+
+    private void scheduleAutoGrowIfNeeded() {
+        if (!autoGrowScheduled && currentAutoGrowSpeed() > 0f) {
+            autoGrowLastTime = SystemClock.uptimeMillis();
+            autoGrowScheduled = true;
+            postOnAnimation(autoGrowStep);
+        }
+    }
+
+    /**
+     * One frame of growth. It repeats as long as the finger stays in the zone – also when it
+     * does not move at all, which is the point: no move events arrive then.
+     */
+    private void autoGrowStep() {
+        autoGrowScheduled = false;
+        if (!columnResizing) {
+            return;
+        }
+        final float speed = currentAutoGrowSpeed();
+        if (speed <= 0f) {
+            return;
+        }
+        final long now = SystemClock.uptimeMillis();
+        resizeGrowth += speed * (now - autoGrowLastTime) / 1000f;
+        autoGrowLastTime = now;
+        updateResizeDisplay();
+        autoGrowScheduled = true;
+        postOnAnimation(autoGrowStep);
     }
 
     /**
@@ -763,6 +880,7 @@ public class GridView extends FrameLayout {
     private void finishColumnResize(final float rawX) {
         final int column = resizeColumn;
         final float widthDp = draggedWidth(rawX) / GridStyle.density(getContext());
+        final boolean keepAtAreaEnd = resizeEdgeAtAreaEnd;
         cancelColumnResize();
 
         if (grid == null || column < 0 || column >= grid.getColumnCount()) {
@@ -777,15 +895,43 @@ public class GridView extends FrameLayout {
             adapter.setMetrics(metrics);
         }
         updateBoundaryVisibility();
+        if (keepAtAreaEnd) {
+            scrollEdgeToAreaEndAfterLayout(column);
+        }
         notifyConfigurationChanged();
+    }
+
+    /**
+     * Scrolls a column's area so that the column's right edge sits at its end again. Without
+     * this a widened last column would push its edge out of sight, and the next drag would
+     * first need scrolling. The widths only take effect with the next layout pass, so the
+     * position can only be worked out after it.
+     */
+    private void scrollEdgeToAreaEndAfterLayout(final int column) {
+        final ScrollSync sync = column < grid.getFixedColumnCount() ? fixedSync : bodySync;
+        final ViewTreeObserver observer = getViewTreeObserver();
+        observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (headerRow != null && grid != null && column < grid.getColumnCount()) {
+                    sync.moveTo(headerRow.scrollXForEdgeAtAreaEnd(column));
+                }
+            }
+        });
     }
 
     private void cancelColumnResize() {
         columnResizing = false;
         cancelColumnCandidate();
         resizeColumn = -1;
+        resizeGrowth = 0f;
+        autoGrowArmed = false;
+        autoGrowScheduled = false;
+        removeCallbacks(autoGrowStep);
         columnEdge.setActive(false);
         columnEdge.setVisibility(INVISIBLE);
+        resizeLabel.setVisibility(INVISIBLE);
     }
 
     private void cancelColumnCandidate() {

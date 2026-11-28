@@ -165,4 +165,47 @@ public class GridLayoutMathTest {
         // Without paging a row is as tall as its content.
         assertEquals(0, GridLayoutMath.minWrappedRowHeight(1004, 0));
     }
+
+    @Test
+    public void anEdgeInsideItsAreaHasASymmetricTouchZone() {
+        // Edge at 500, area ends at 1000, tolerance 16.
+        assertEquals(10f, GridLayoutMath.edgeTouchDistance(490f, 500f, 16f, 1000f), EPS);
+        assertEquals(10f, GridLayoutMath.edgeTouchDistance(510f, 500f, 16f, 1000f), EPS);
+    }
+
+    @Test
+    public void anEdgeAtTheAreaEndHasItsTouchZoneMovedInward() {
+        // The zone runs from 968 to 1000 instead of 984 to 1016.
+        assertTrue(GridLayoutMath.edgeTouchDistance(968f, 1000f, 16f, 1000f) <= 16f);
+        assertTrue(GridLayoutMath.edgeTouchDistance(1000f, 1000f, 16f, 1000f) <= 16f);
+        assertTrue(GridLayoutMath.edgeTouchDistance(967f, 1000f, 16f, 1000f) > 16f);
+        // An edge just before the end gets the same zone.
+        assertEquals(GridLayoutMath.edgeTouchDistance(970f, 1000f, 16f, 1000f),
+                GridLayoutMath.edgeTouchDistance(970f, 995f, 16f, 1000f), EPS);
+    }
+
+    @Test
+    public void autoGrowOnlyHappensInsideTheZone() {
+        assertEquals(0f, GridLayoutMath.autoGrowSpeed(900f, 1000f, 50f, 400f), EPS);
+        assertEquals(0f, GridLayoutMath.autoGrowSpeed(950f, 1000f, 50f, 400f), EPS);
+        assertEquals(0f, GridLayoutMath.autoGrowSpeed(1000f, 1000f, 0f, 400f), EPS);
+    }
+
+    @Test
+    public void autoGrowIsArmedByAMoveToTheRight() {
+        // With room to spare the usual threshold applies.
+        assertEquals(8f, GridLayoutMath.autoGrowArmDistance(900f, 1000f, 8f), EPS);
+        // Close to the end half the remaining room is enough ...
+        assertEquals(3f, GridLayoutMath.autoGrowArmDistance(994f, 1000f, 8f), EPS);
+        // ... but at least one pixel.
+        assertEquals(1f, GridLayoutMath.autoGrowArmDistance(1000f, 1000f, 8f), EPS);
+    }
+
+    @Test
+    public void autoGrowSpeedRisesWithTheDepthInTheZone() {
+        assertEquals(100f + 300f * 0.5f, GridLayoutMath.autoGrowSpeed(975f, 1000f, 50f, 400f), EPS);
+        assertEquals(400f, GridLayoutMath.autoGrowSpeed(1000f, 1000f, 50f, 400f), EPS);
+        // Past the end (a finger on the very last pixel) it stays at the maximum.
+        assertEquals(400f, GridLayoutMath.autoGrowSpeed(1010f, 1000f, 50f, 400f), EPS);
+    }
 }

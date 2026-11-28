@@ -133,6 +133,69 @@ final class GridLayoutMath {
     }
 
     /**
+     * Distance of a touch from a column edge, for deciding whether the edge is grabbed.
+     *
+     * <p>An edge at the end of its area – the last column once it is scrolled fully into view,
+     * or one that fills the remaining width – can only be touched from the inside: whatever
+     * lies beyond the area's end belongs to something else, or to no screen at all. A zone
+     * centered on such an edge would lose half its width, so it is moved inward until it lies
+     * fully within the area.</p>
+     *
+     * @param x         position of the touch
+     * @param edge      position of the edge
+     * @param tolerance half the width of the touch zone
+     * @param areaEnd   right end of the area the edge belongs to
+     * @return the distance; the edge is grabbed when it is at most {@code tolerance}
+     */
+    static float edgeTouchDistance(final float x, final float edge, final float tolerance, final float areaEnd) {
+        final float center = Math.min(edge, areaEnd - tolerance);
+        return Math.abs(x - center);
+    }
+
+    /**
+     * Speed at which a column grows while the finger rests at the right end of the grid.
+     *
+     * <p>The finger cannot be dragged past the end of the screen, so a column whose edge sits
+     * there could otherwise never get wider. Inside the zone the speed rises with the depth,
+     * starting at a quarter of the maximum so that the column responds as soon as the zone is
+     * entered.</p>
+     *
+     * @param x         position of the finger
+     * @param limit     right end of the grid
+     * @param zoneWidth width of the zone before {@code limit}
+     * @param maxSpeed  speed at the very end, in pixels per second
+     * @return the speed in pixels per second; 0 outside the zone
+     */
+    static float autoGrowSpeed(final float x, final float limit, final float zoneWidth, final float maxSpeed) {
+        if (zoneWidth <= 0f) {
+            return 0f;
+        }
+        final float depth = (x - (limit - zoneWidth)) / zoneWidth;
+        if (depth <= 0f) {
+            return 0f;
+        }
+        return maxSpeed * (0.25f + 0.75f * Math.min(1f, depth));
+    }
+
+    /**
+     * How far the finger has to move to the right after the press before the column starts
+     * growing on its own.
+     *
+     * <p>An edge at the grid's end is grabbed with the finger already in the growth zone.
+     * Growing right away would get in the way of whoever wants to make the column narrower, so
+     * the user first has to show the intent by moving to the right. Close to the end there is
+     * less room for that than the usual threshold, so the distance shrinks with the room left –
+     * but never to zero, or a resting finger would trigger it.</p>
+     *
+     * @param downX     position of the press
+     * @param limit     right end of the grid
+     * @param threshold the distance where there is room for it
+     */
+    static float autoGrowArmDistance(final float downX, final float limit, final float threshold) {
+        return Math.max(1f, Math.min(threshold, (limit - downX) / 2f));
+    }
+
+    /**
      * Splits the available height evenly across the rows of a page. The rounding remainder is
      * handed out pixel by pixel to the first rows, so that the sum matches the available
      * height exactly.

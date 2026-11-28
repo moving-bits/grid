@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="grid_columns_title">Columns</string>
+    <!-- width of a column while its edge is dragged -->
+    <string name="grid_column_width_dp">%1$d dp</string>
 
     <!-- logcat grid: column titles -->
     <string name="grid_logcat_date">Date</string>

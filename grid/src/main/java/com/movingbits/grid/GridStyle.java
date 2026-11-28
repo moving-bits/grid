@@ -56,6 +56,13 @@ final class GridStyle {
      * itself.
      */
     static final float COLUMN_EDGE_TOUCH_WIDTH_DP = 32f;
+    /**
+     * Width of the zone at the right end of the grid in which a dragged column edge keeps
+     * growing: the finger cannot go past the end of the screen.
+     */
+    static final float COLUMN_AUTO_GROW_ZONE_DP = 24f;
+    /** Growth of a column, in dp per second, with the finger at the very end of the grid. */
+    static final float COLUMN_AUTO_GROW_MAX_SPEED_DP = 150f;
     /** Size of the arrows that point at further content to the left or right. */
     static final float SCROLL_HINT_SIZE_DP = 5f;
     /** Distance of those arrows from the edge of their area. */
