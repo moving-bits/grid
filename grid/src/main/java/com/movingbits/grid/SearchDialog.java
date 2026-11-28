@@ -8,6 +8,8 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -16,6 +18,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatEditText;
 import androidx.appcompat.widget.AppCompatSpinner;
 import androidx.core.widget.TextViewCompat;
@@ -92,13 +95,29 @@ final class SearchDialog {
         list.setPadding(0, padding, 0, padding);
         list.setClipToPadding(false);
 
-        new MaterialAlertDialogBuilder(context)
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.grid_search_title)
                 .setView(list)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> apply())
+                .setPositiveButton(android.R.string.ok, (d, which) -> apply())
                 .setNegativeButton(android.R.string.cancel, null)
-                .setNeutralButton(R.string.grid_search_reset, (dialog, which) -> reset())
+                .setNeutralButton(R.string.grid_search_reset, (d, which) -> reset())
                 .show();
+        allowSoftKeyboard(dialog);
+    }
+
+    /**
+     * When the dialog is set up, the list has no rows yet, so AlertDialog finds no text input in
+     * its view and sets FLAG_ALT_FOCUSABLE_IM - which keeps the soft keyboard from showing up for
+     * the value fields the adapter creates later.
+     */
+    private static void allowSoftKeyboard(final AlertDialog dialog) {
+        final Window window = dialog.getWindow();
+        if (window == null) {
+            return;
+        }
+        window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+        // Resizing keeps the rows below the focused field reachable while the keyboard is open.
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     }
 
     /**
