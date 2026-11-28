@@ -1,6 +1,7 @@
 package com.movingbits.grid;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.AttributeSet;
@@ -12,6 +13,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -74,6 +78,11 @@ public class GridView extends FrameLayout {
     private GridMetrics metrics;
     /** Rows of the displayed page; they survive a rebuild caused by changed columns. */
     private String[][] pageRows = NO_ROWS;
+
+    /** Button in the corner above the number column; kept here, as the header row is rebuilt. */
+    private Drawable cornerIcon;
+    private CharSequence cornerDescription;
+    private OnClickListener cornerListener;
 
     private OnPageChangedListener pageChangedListener;
     private int currentPage;
@@ -434,6 +443,7 @@ public class GridView extends FrameLayout {
             content.removeView(headerRow);
         }
         headerRow = new GridRowView(getContext(), grid, true, fixedSync, bodySync, this::onHeaderTapped);
+        headerRow.setCornerButton(cornerIcon, cornerDescription, cornerListener);
         ViewCompat.setElevation(headerRow, GridStyle.dp(getContext(), GridStyle.HEADER_ELEVATION_DP));
         content.addView(headerRow, 0, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -1011,6 +1021,41 @@ public class GridView extends FrameLayout {
         return grid != null && (!grid.isPaged() || grid.isTextWrapped());
     }
 
+    // -------------------------------------------------------- Corner button
+
+    /**
+     * Puts a button into the top left corner, above the number column – the one spot of the
+     * header row that is empty otherwise. What it does is up to the application, leaving the
+     * grid for instance. The icon is tinted like the header text and centered; the number
+     * column gets wider where the icon needs more room than the highest row number.
+     *
+     * <p>The button belongs to the view, not to the grid: it survives {@link #setGrid(Grid)} and
+     * {@link #refresh()}, and it is no part of the configuration object.</p>
+     *
+     * @param icon        the icon; {@code null} removes the button
+     * @param description what the button does, for accessibility services
+     * @param listener    what a tap does
+     */
+    public void setCornerButton(final Drawable icon, final CharSequence description, final OnClickListener listener) {
+        this.cornerIcon = icon;
+        this.cornerDescription = description;
+        this.cornerListener = listener;
+        if (headerRow != null) {
+            headerRow.setCornerButton(icon, description, listener);
+        }
+        // The number column may have to make room for the icon.
+        lastMeasuredWidth = 0;
+        requestLayout();
+    }
+
+    /**
+     * Same as {@link #setCornerButton(Drawable, CharSequence, OnClickListener)}, with the icon
+     * and the description given as resources.
+     */
+    public void setCornerButton(final @DrawableRes int icon, final @StringRes int description, final OnClickListener listener) {
+        setCornerButton(ContextCompat.getDrawable(getContext(), icon), getContext().getString(description), listener);
+    }
+
     // ------------------------------------------------------------- Wrapping
 
     /** {@code true} when the text of data cells currently wraps onto as many lines as needed. */
@@ -1055,7 +1100,12 @@ public class GridView extends FrameLayout {
      */
     private float measureNumberColumnWidth() {
         final String widest = String.valueOf(Math.max(1, grid.getRowCount()));
-        return numberProbe.getPaint().measureText(widest) + numberProbe.getPaddingLeft() + numberProbe.getPaddingRight();
+        float content = numberProbe.getPaint().measureText(widest);
+        // The corner button sits in this column too and must not be cut off.
+        if (cornerIcon != null) {
+            content = Math.max(content, cornerIcon.getIntrinsicWidth());
+        }
+        return content + numberProbe.getPaddingLeft() + numberProbe.getPaddingRight();
     }
 
     /** Layout manager whose vertical scrolling can be switched off while paging. */

@@ -4,7 +4,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.RelativeSizeSpan;
@@ -16,6 +18,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.drawable.DrawableCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,6 +98,9 @@ final class GridRowView extends LinearLayout {
     private final int readOnlyHeaderColor;
     /** Color for the cell text, or {@code null} to leave the text appearance's own alone. */
     private final Integer textColor;
+
+    /** Icon in the header row's otherwise empty number cell; {@code null} for none. */
+    private Drawable cornerIcon;
 
     /** Index of the record bound last; -1 in the header row and before binding. */
     private int boundRowIndex = -1;
@@ -308,6 +314,40 @@ final class GridRowView extends LinearLayout {
         GridStyle.applyTouchFeedback(numberCell);
     }
 
+    /**
+     * Puts a button into the corner above the number column, which the header row leaves empty
+     * otherwise. Only the header row has that corner.
+     *
+     * <p>The icon is drawn by the row rather than set on the cell: a compound drawable of a
+     * text view sticks to its padding, while here it should stay centered however wide the
+     * number column gets.</p>
+     *
+     * @param icon        the icon, tinted like the header text; {@code null} removes the button
+     * @param description what the button does, for accessibility services
+     * @param listener    what a tap does
+     */
+    void setCornerButton(final Drawable icon, final CharSequence description, final OnClickListener listener) {
+        if (!header) {
+            return;
+        }
+        cornerIcon = icon == null ? null : DrawableCompat.wrap(icon.mutate());
+        if (cornerIcon != null) {
+            cornerIcon.setBounds(0, 0, cornerIcon.getIntrinsicWidth(), cornerIcon.getIntrinsicHeight());
+            DrawableCompat.setTint(cornerIcon, numberCell.getCurrentTextColor());
+            numberCell.setMinHeight(cornerIcon.getIntrinsicHeight());
+        }
+        final boolean active = cornerIcon != null && listener != null;
+        numberCell.setContentDescription(active ? description : null);
+        numberCell.setOnClickListener(active ? listener : null);
+        numberCell.setClickable(active);
+        if (active) {
+            GridStyle.applyTouchFeedback(numberCell);
+        } else {
+            numberCell.setForeground(null);
+        }
+        invalidate();
+    }
+
     /** The index of the record on display, or -1 when the row stands at no record. */
     private int currentRowIndex() {
         final int rowIndex = rowIndexProvider != null ? rowIndexProvider.currentRowIndex() : boundRowIndex;
@@ -519,6 +559,7 @@ final class GridRowView extends LinearLayout {
         if (header) {
             drawScrollHints(canvas, fixedArea, fixedContent);
             drawScrollHints(canvas, scrollArea, scrollContent);
+            drawCornerIcon(canvas);
         }
         canvas.drawRect(0, getHeight() - dividerHeight, getWidth(), getHeight(), dividerPaint);
     }
@@ -544,6 +585,20 @@ final class GridRowView extends LinearLayout {
                 canvas.drawRect(edge - COLUMN_DIVIDER_WIDTH_PX, 0f, edge, bottom, columnDividerPaint);
             }
         }
+    }
+
+    /** Draws the corner button's icon centered in the number cell, above the divider line. */
+    private void drawCornerIcon(final Canvas canvas) {
+        if (cornerIcon == null) {
+            return;
+        }
+        final Rect bounds = cornerIcon.getBounds();
+        final float left = numberCell.getLeft() + (numberCell.getWidth() - bounds.width()) / 2f;
+        final float top = numberCell.getTop() + (numberCell.getHeight() - dividerHeight - bounds.height()) / 2f;
+        final int saved = canvas.save();
+        canvas.translate(left, top);
+        cornerIcon.draw(canvas);
+        canvas.restoreToCount(saved);
     }
 
     /**

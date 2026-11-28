@@ -17,6 +17,7 @@ import com.movingbits.grid.SqlGrid;
 import com.movingbits.grid.SqlSnippetTarget;
 import com.movingbits.grid.SqlStatement;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -121,11 +122,24 @@ public class MainActivity extends AppCompatActivity {
     /** The demo currently on screen; {@code null} while the selection is showing. */
     private Demo runningDemo;
 
+    /**
+     * Takes the system back key while a demo is on screen, so that it leads back to the
+     * selection like the corner button does. Without a demo it stays disabled and the key
+     * closes the app as usual.
+     */
+    private final OnBackPressedCallback backToSelection = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            leaveDemo();
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         applyWindowInsets();
+        getOnBackPressedDispatcher().addCallback(this, backToSelection);
 
         findViewById(R.id.demo_cities).setOnClickListener(view -> runDemo(Demo.CITIES, null));
         findViewById(R.id.demo_mountains).setOnClickListener(view -> runDemo(Demo.MOUNTAINS, null));
@@ -190,6 +204,7 @@ public class MainActivity extends AppCompatActivity {
      */
     private void runDemo(final Demo demo, final Bundle state) {
         runningDemo = demo;
+        backToSelection.setEnabled(true);
         final Grid grid = switch (demo) {
             case CITIES -> initMemDemoCities();
             case MOUNTAINS -> initMemDemoMountains();
@@ -202,10 +217,32 @@ public class MainActivity extends AppCompatActivity {
         grid.readState(state);
 
         gridView = new GridView(this);
+        gridView.setCornerButton(R.drawable.ic_back, R.string.back_to_selection, v -> leaveDemo());
         gridView.setGrid(grid);
         ((FrameLayout) findViewById(R.id.grid_container)).addView(gridView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         gridView.readState(state);
         configureUI();
+    }
+
+    /**
+     * Goes back to the selection of demos. The selection never went away: the grid only lay on
+     * top of it.
+     */
+    private void leaveDemo() {
+        if (hint != null) {
+            hint.cancel();
+        }
+        ((FrameLayout) findViewById(R.id.grid_container)).removeView(gridView);
+        findViewById(R.id.control_bar).setVisibility(View.GONE);
+        if (databaseGrid != null) {
+            // Only the database demos hold a cursor; the next start opens a new one.
+            databaseGrid.close();
+        }
+        databaseGrid = null;
+        sqlGrid = null;
+        gridView = null;
+        runningDemo = null;
+        backToSelection.setEnabled(false);
     }
 
     private Grid initMemDemoCities() {

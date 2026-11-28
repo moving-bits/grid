@@ -7,6 +7,7 @@
     <string name="demo_sqleditor">Demo: SQL editor</string>
     <string name="demo_logcat">Demo: Logcat</string>
 
+    <string name="back_to_selection">Back to the selection of demos</string>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
     <string name="pageNumOfNum">%1$d / %2$d</string>

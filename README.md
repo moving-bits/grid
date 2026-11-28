@@ -323,6 +323,11 @@ Column widths: `ColumnWidth.dp(x)`, `ColumnWidth.percent(0..1)` or – as the de
   (1-based, so on page 2 the numbers 11–20). It is always fixed and only as wide as the highest
   number that occurs requires. A short tap does nothing; a long press deletes the row where a
   `DatabaseGrid` allows it (see [Databases](#databases-databasegrid)).
+* **The corner button**: the cell above the number column stays empty unless the application
+  puts a button there through `GridView.setCornerButton(icon, description, listener)` – the
+  demo uses it to go back to its selection. The icon is tinted like the header text and
+  centered; the number column gets wider where the icon needs more room than the highest
+  number. The button belongs to the view and is no part of the configuration object.
 * **Column widths**: fixed and percentage values are handed out first, the remaining width is
   split evenly across the columns without a value. Percentages refer to the total width
   including the number column. If the sum exceeds the available width, the grid scrolls
