@@ -146,6 +146,39 @@ the row and finally reports through `onRowActionPerformed`. That hook hears of e
 `success` tells whether the row is really gone; what the application turned down beforehand
 never reaches the grid. After a deletion the display is fetched anew by itself.
 
+### Logcat files: `LogcatGrid`
+
+`LogcatGrid` extends `DatabaseGrid` for logcat files (format `threadtime` and its relatives).
+The file is imported into a database of its own first, so that paging, sorting and searching run
+as SQL and even large files need not be held in memory:
+
+```java
+// in the background - this takes a while for large files
+File file = LogcatGrid.importLogcat(tempDir, inputStream);
+
+// on the UI thread
+SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READONLY);
+LogcatGrid grid = new LogcatGrid(activity);
+grid.rowsPerPage(50).setDatabase(db);   // chooses the log table and builds the columns
+view.setGrid(grid);
+
+// when done
+grid.close();
+db.close();
+LogcatGrid.deleteDatabase(file);
+```
+
+The parser (`LogcatParser`) is forgiving: the date may carry a year, the time any number of
+fractional digits, and header fields it does not know (a time zone, a UID, ...) become columns
+"Extra 1", "Extra 2", ... in front of the message. Every line of the file becomes a row of its
+own, the lines of a stack trace included, so that each stays searchable; a line without a header
+shows its text in the message column only. All columns are write-protected.
+
+The database is the application's, and it is meant to be temporary. Besides deleting it when the
+viewer is closed, call `LogcatGrid.cleanup(tempDir, fileInUse)` when the viewer starts: it removes
+what a crash or a killed process left behind. Column titles come from `grid_logcat_*` in grid's
+`strings.xml` and can be translated like the other texts (see [Translation](#translation)).
+
 ### The SQL editor: `SqlGrid`
 
 `SqlGrid` extends `DatabaseGrid` by a statement that is clicked together out of blocks, and

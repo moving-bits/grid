@@ -2,6 +2,16 @@
 <resources>
     <string name="grid_columns_title">Columns</string>
 
+    <!-- logcat grid: column titles -->
+    <string name="grid_logcat_date">Date</string>
+    <string name="grid_logcat_time">Time</string>
+    <string name="grid_logcat_pid">PID</string>
+    <string name="grid_logcat_tid">TID</string>
+    <string name="grid_logcat_level">Level</string>
+    <string name="grid_logcat_tag">Tag</string>
+    <string name="grid_logcat_message">Message</string>
+    <string name="grid_logcat_extra">Extra %1$d</string>
+
     <!-- search dialog -->
     <string name="grid_search_title">Search</string>
     <string name="grid_search_reset">Reset</string>
