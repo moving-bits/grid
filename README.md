@@ -6,7 +6,7 @@ without Kotlin and without Compose.
 
 | Module  | Content                                                                   |
 |---------|---------------------------------------------------------------------------|
-| `:grid` | The library (`com.movingbits.grid`)                                       |
+| `:grid` | The library (`net.movingbits.grid`)                                       |
 | `:demo` | Sample application: three demos from memory (one of them a logcat file with wrapping text), one from a database, one SQL editor |
 
 Android API 24 at minimum, built with AGP 8.13 / Gradle 8.14 / JDK 17.
@@ -100,7 +100,7 @@ previous columns (`Grid.clearColumns()`) and builds them anew from the table's o
 declarations; a configuration object belongs immediately afterwards, because it refers to the
 new columns. Every table therefore needs a stored object of its own. The selection itself is
 provided by the application; for a fitting control the Material symbol "table" is available in
-the library: `com.movingbits.grid.R.drawable.grid_ic_table`.
+the library: `net.movingbits.grid.R.drawable.grid_ic_table`.
 
 | Declaration in the table | Becomes                                                    |
 |--------------------------|------------------------------------------------------------|
@@ -197,7 +197,7 @@ view.showSqlEditor();
 
 The editor is opened by the application, as the column settings and the search are; for a
 fitting control the Material symbol "sql" comes with the library:
-`com.movingbits.grid.R.drawable.grid_ic_sql`.
+`net.movingbits.grid.R.drawable.grid_ic_sql`.
 
 A `SqlGrid` shows **either a table or the result of a statement**, whichever was chosen last:
 `setCurrentTable(...)` drops the statement, running a query drops the table. Both remain open
@@ -384,7 +384,7 @@ Column widths: `ColumnWidth.dp(x)`, `ColumnWidth.percent(0..1)` or – as the de
   vertically, and every page starts at its top. The user switches wrapping on and off through
   a control of the application that calls `GridView.toggleTextWrap()` (or
   `setTextWrapped(boolean)`); the Material symbol "format_text_wrap" is available as
-  `com.movingbits.grid.R.drawable.grid_ic_text_wrap`. The choice is reported through
+  `net.movingbits.grid.R.drawable.grid_ic_text_wrap`. The choice is reported through
   `onConfigurationChanged` in the field `wrap`; without a stored one, wrapping starts switched
   on. Switched off, the rows behave as described above – with paging as before, without paging
   every cell shows a single line.
@@ -595,7 +595,7 @@ grid through `Grid.sortable(false)`. From code, `GridView.toggleSort(int)` and
 
 `GridView.showSearch()` opens the search dialog; the control is provided by the application. A
 fitting symbol is available in the library:
-`com.movingbits.grid.R.drawable.grid_ic_search`.
+`net.movingbits.grid.R.drawable.grid_ic_search`.
 
 ```java
 findViewById(R.id.search).setOnClickListener(v -> gridView.showSearch());
@@ -639,7 +639,7 @@ findViewById(R.id.configColumns).setOnClickListener(v -> gridView.showColumnSett
 ```
 
 For a fitting symbol the Material symbol "reorder" is available in the library:
-`com.movingbits.grid.R.drawable.grid_ic_reorder`.
+`net.movingbits.grid.R.drawable.grid_ic_reorder`.
 
 The dialog lists all columns except those excluded through `ignoreColumns(...)` – the currently
 hidden ones included, at their place within their respective area and recognisable by the

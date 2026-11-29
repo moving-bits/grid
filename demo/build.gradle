@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    namespace 'com.movingbits.grid.demo'
+    namespace 'net.movingbits.grid.demo'
     compileSdk 36
     buildToolsVersion '35.0.0'
 
     defaultConfig {
-        applicationId 'com.movingbits.grid.demo'
+        applicationId 'net.movingbits.grid.demo'
         minSdk 24
         targetSdk 36
         versionCode 1

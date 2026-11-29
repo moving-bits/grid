@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'com.movingbits.grid'
+    namespace 'net.movingbits.grid'
     compileSdk 36
     buildToolsVersion '35.0.0'
 
