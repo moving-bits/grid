@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Grid Demo</string>
+    <string name="demo_cities">Demo: Städte</string>
+    <string name="demo_mountains">Demo: Berge</string>
+    <string name="demo_database">Demo: Datenbank</string>
+    <string name="demo_sqleditor">Demo: SQL-Editor</string>
+    <string name="demo_logcat">Demo: Logcat</string>
+
+    <string name="back_to_selection">Zurück zur Auswahl der Demos</string>
+    <string name="previous">Zurück</string>
+    <string name="next">Weiter</string>
+    <string name="pageNumOfNum">%1$d / %2$d</string>
+
+    <string name="col_city">Stadt</string>
+    <string name="col_country">Land</string>
+    <string name="col_population">Einwohner</string>
+    <string name="col_area">Fläche</string>
+    <string name="col_mountain">Berg</string>
+    <string name="col_height">Höhe</string>
+    <string name="col_lat">Breite</string>
+    <string name="col_lon">Länge</string>
+    <string name="col_first">Erste</string>
+    <string name="col_date">Datum</string>
+    <string name="col_time">Uhrzeit</string>
+    <string name="col_pid">PID</string>
+    <string name="col_tid">TID</string>
+    <string name="col_level">Stufe</string>
+    <string name="col_tag">Tag</string>
+    <string name="col_message">Meldung</string>
+    <string name="hint_log_not_read">Logdatei konnte nicht gelesen werden</string>
+
+    <string name="hint_cell_short">Zeile %1$d, Spalte %2$d – Stadt %3$s</string>
+    <string name="hint_cell_long">Langer Tipp: %1$s, %2$s</string>
+    <string name="config_columns">Spalten aus-/einblenden, sortieren</string>
+    <string name="search">Suche</string>
+    <string name="text_wrap">Zeilenumbruch in Zellen ein/aus</string>
+    <string name="hint_sorted_by">Sortiert nach %1$s</string>
+    <string name="hint_sort_reset">Sortierung zurückgesetzt</string>
+    <string name="hint_title_long">Langer Tipp auf Titel: Spalte %1$d</string>
+    <string name="hint_boundary">Grenze der fixierten Spalten: %1$d %%</string>
+
+    <!-- database demo -->
+    <string name="select_table">Tabelle auswählen</string>
+    <string name="close">Schließen</string>
+    <string name="no_tables">Keine Tabellen in dieser Datenbank</string>
+    <string name="hint_table_selected">Tabelle %1$s</string>
+    <string name="hint_cell_saved">%1$s gespeichert</string>
+    <string name="hint_cell_not_saved">%1$s konnte nicht gespeichert werden</string>
+    <string name="delete_row">Zeile löschen</string>
+    <string name="delete_row_question">Zeile #%1$d (%2$s) endgültig löschen?</string>
+    <string name="delete">Löschen</string>
+    <string name="hint_row_deleted">Zeile gelöscht: %1$s</string>
+    <string name="hint_row_not_deleted">Zeile %1$s konnte nicht gelöscht werden</string>
+
+    <!-- sql editor demo -->
+    <string name="sql_editor">SQL-Anweisung zusammenklicken</string>
+    <string name="hint_statement">%1$s: %2$d Zeilen</string>
+    <string name="hint_statement_failed">Anweisung abgelehnt</string>
+    <string name="load_snippet">Gespeicherte Anweisungen</string>
+    <string name="hint_snippet_saved">Anweisung gespeichert</string>
+    <string name="hint_no_snippets">Noch keine Anweisung gespeichert</string>
+</resources>

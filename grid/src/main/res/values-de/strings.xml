@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grid_columns_title">Spalten</string>
+    <string name="grid_column_width_dp">%1$d dp</string>
+
+    <!-- logcat grid: column titles -->
+    <string name="grid_logcat_date">Datum</string>
+    <string name="grid_logcat_time">Uhrzeit</string>
+    <string name="grid_logcat_pid">PID</string>
+    <string name="grid_logcat_tid">TID</string>
+    <string name="grid_logcat_level">Stufe</string>
+    <string name="grid_logcat_tag">Tag</string>
+    <string name="grid_logcat_message">Meldung</string>
+    <string name="grid_logcat_extra">Zusatz %1$d</string>
+
+    <!-- search dialog -->
+    <string name="grid_search_title">Suche</string>
+    <string name="grid_search_reset">Zurücksetzen</string>
+    <string name="grid_search_global">Global</string>
+    <string name="grid_search_value">Wert</string>
+
+    <!-- search operators -->
+    <string name="grid_operator_equals">=</string>
+    <string name="grid_operator_not_equals">!=</string>
+    <string name="grid_operator_less">&lt;</string>
+    <string name="grid_operator_less_or_equal">&lt;=</string>
+    <string name="grid_operator_greater">&gt;</string>
+    <string name="grid_operator_greater_or_equal">&gt;=</string>
+    <string name="grid_operator_starts_with">beginnt mit</string>
+    <string name="grid_operator_not_starts_with">beginnt nicht mit</string>
+    <string name="grid_operator_ends_with">endet mit</string>
+    <string name="grid_operator_not_ends_with">endet nicht mit</string>
+    <string name="grid_operator_contains">enthält</string>
+    <string name="grid_operator_not_contains">enthält nicht</string>
+
+    <!-- sql editor: operators beyond those of the search -->
+    <string name="grid_sql_operator_like">ist wie</string>
+    <string name="grid_sql_operator_not_like">ist nicht wie</string>
+    <string name="grid_sql_operator_in">eines von</string>
+    <string name="grid_sql_operator_not_in">keines von</string>
+    <string name="grid_sql_operator_between">zwischen</string>
+    <string name="grid_sql_operator_is_null">ist leer</string>
+    <string name="grid_sql_operator_is_not_null">ist nicht leer</string>
+
+    <!-- sql editor: how conditions and tables are joined -->
+    <string name="grid_sql_junction_and">und</string>
+    <string name="grid_sql_junction_or">oder</string>
+    <string name="grid_sql_join_inner">nur passende Zeilen</string>
+    <string name="grid_sql_join_left">alle Zeilen links</string>
+
+    <!-- sql editor: what keeps a statement from being run -->
+    <string name="grid_sql_finding_no_table">Wähle eine Tabelle.</string>
+    <string name="grid_sql_finding_no_assignments">Wähle mindestens eine Spalte, die geändert werden soll.</string>
+    <string name="grid_sql_finding_alias_missing">Jede Spalte des Ergebnisses braucht einen Namen.</string>
+    <string name="grid_sql_finding_alias_duplicate">Zwei Spalten des Ergebnisses tragen denselben Namen.</string>
+    <string name="grid_sql_finding_join_incomplete">Einer verknüpften Tabelle fehlt ihre Bedingung.</string>
+    <string name="grid_sql_finding_condition_incomplete">Eine Bedingung ist unvollständig.</string>
+    <string name="grid_sql_finding_star_with_join">Alle Spalten und eine verknüpfte Tabelle passen nicht zusammen; wähle die Spalten aus.</string>
+    <string name="grid_sql_finding_aggregate_in_where">Ein aggregierter Wert gehört in HAVING, nicht in WHERE.</string>
+    <string name="grid_sql_finding_group_by_missing">Gruppiere nach jeder Spalte, die nicht aggregiert ist.</string>
+    <string name="grid_sql_finding_having_without_group">HAVING braucht eine Gruppierung oder einen aggregierten Wert.</string>
+    <string name="grid_sql_finding_order_not_in_result">Sortiert nach etwas, das keine Spalte des Ergebnisses ist.</string>
+    <string name="grid_sql_finding_function_unknown">Unbekannte Funktion.</string>
+    <string name="grid_sql_finding_function_without_arguments">Eine Funktion braucht mindestens einen Parameter.</string>
+    <string name="grid_sql_finding_aggregate_in_assignment">Ein aggregierter Wert kann nicht in eine Spalte geschrieben werden.</string>
+    <string name="grid_sql_finding_join_in_update">Eine Änderung wirkt nur auf eine einzige Tabelle.</string>
+    <string name="grid_sql_finding_star_not_countable">Nur COUNT funktioniert auf allen Spalten zugleich.</string>
+
+    <!-- sql editor: what a single block is missing, shown under its clause -->
+    <string name="grid_sql_gap_left_missing">Unvollständig: Eine Bedingung hat nichts auf ihrer linken Seite.</string>
+    <string name="grid_sql_gap_operator_missing">Unvollständig: Einer Bedingung fehlt der Vergleich.</string>
+    <string name="grid_sql_gap_operand_missing">Unvollständig: Einer Bedingung fehlt ein Vergleichswert.</string>
+    <string name="grid_sql_gap_operand_excess">Eine Bedingung hat mehr Werte, als ihr Vergleich aufnimmt.</string>
+    <string name="grid_sql_gap_argument_missing">Unvollständig: Einer Funktion fehlt ihr Parameter.</string>
+    <string name="grid_sql_gap_join_table_missing">Unvollständig: Einer Verknüpfung fehlt ihre Tabelle.</string>
+    <string name="grid_sql_gap_join_condition_missing">Unvollständig: Einer verknüpften Tabelle fehlt ihre Bedingung.</string>
+
+    <!-- sql editor: the dialog itself -->
+    <string name="grid_sql_title">SQL-Editor</string>
+    <string name="grid_sql_run">Ausführen</string>
+    <string name="grid_sql_copy">Anweisung kopieren</string>
+    <string name="grid_sql_load">Gespeicherte Anweisung laden</string>
+    <string name="grid_sql_save">Diese Anweisung speichern</string>
+    <string name="grid_sql_kind_select">Abfrage</string>
+    <string name="grid_sql_kind_update">Änderung</string>
+    <string name="grid_sql_distinct">ohne Duplikate</string>
+    <string name="grid_sql_valid">Die Anweisung kann ausgeführt werden.</string>
+    <string name="grid_sql_add">Hinzufügen</string>
+    <string name="grid_sql_section_select">Spalten des Ergebnisses</string>
+    <string name="grid_sql_section_from">Tabelle</string>
+    <string name="grid_sql_section_set">Ändern auf</string>
+    <string name="grid_sql_section_where">Bedingung</string>
+    <string name="grid_sql_section_group">Gruppieren nach</string>
+    <string name="grid_sql_section_having">Bedingung für die Gruppen</string>
+    <string name="grid_sql_section_order">Sortierung</string>
+
+    <!-- sql editor: choosing the blocks -->
+    <string name="grid_sql_term_column">Spalte</string>
+    <string name="grid_sql_term_value">Wert</string>
+    <string name="grid_sql_term_aggregate">aggregierter Wert</string>
+    <string name="grid_sql_term_function">Funktion</string>
+    <string name="grid_sql_term_star">Alle Spalten</string>
+    <string name="grid_sql_choose_table">Tabelle</string>
+    <string name="grid_sql_choose_column">Spalte</string>
+    <string name="grid_sql_choose_aggregate">Wie aggregieren</string>
+    <string name="grid_sql_choose_join">Tabelle verknüpfen</string>
+    <string name="grid_sql_choose_block">Welcher Baustein</string>
+    <string name="grid_sql_alias">Name im Ergebnis</string>
+    <string name="grid_sql_distinct_values">jeden Wert nur einmal zählen</string>
+    <string name="grid_sql_value_type">Art des Werts</string>
+    <string name="grid_sql_value_hint">Wert; leer steht für NULL</string>
+    <string name="grid_sql_value_text">Text</string>
+    <string name="grid_sql_value_integer">Ganzzahl</string>
+    <string name="grid_sql_value_decimal">Dezimalzahl</string>
+    <string name="grid_sql_function_name">Name der Funktion</string>
+    <string name="grid_sql_function_parameter">Parameter %1$d</string>
+    <string name="grid_sql_condition_title">Bedingung</string>
+    <string name="grid_sql_condition_group">Gruppe von Bedingungen</string>
+    <string name="grid_sql_add_group">+ Gruppe</string>
+    <string name="grid_sql_junction">Wie sie zusammenwirken</string>
+    <string name="grid_sql_operand">Vergleichen mit</string>
+    <string name="grid_sql_order_ascending">aufsteigend</string>
+    <string name="grid_sql_order_descending">absteigend</string>
+    <string name="grid_sql_remove">Entfernen</string>
+
+    <!-- sql editor: running a statement -->
+    <string name="grid_sql_confirm_title">Jede Zeile ändern?</string>
+    <string name="grid_sql_confirm_all">Die Änderung hat keine Bedingung und betrifft jede Zeile der Tabelle.</string>
+    <string name="grid_sql_result_title">Ergebnis</string>
+    <string name="grid_sql_result_failed">Die Datenbank hat die Anweisung abgelehnt:\n%1$s</string>
+    <plurals name="grid_sql_confirm_rows">
+        <item quantity="one">Die Änderung hat keine Bedingung und betrifft die einzige Zeile der Tabelle.</item>
+        <item quantity="other">Die Änderung hat keine Bedingung und betrifft alle %1$d Zeilen der Tabelle.</item>
+    </plurals>
+    <plurals name="grid_sql_result_changed">
+        <item quantity="one">Eine Zeile geändert.</item>
+        <item quantity="other">%1$d Zeilen geändert.</item>
+    </plurals>
+</resources>
