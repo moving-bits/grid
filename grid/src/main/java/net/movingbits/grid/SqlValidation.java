@@ -197,6 +197,88 @@ public final class SqlValidation {
         }
     }
 
+    // ---------------------------------------------------------------- Gaps
+
+    /**
+     * What is missing from a term, looking into nested calls as well.
+     *
+     * @return the first gap found, or {@code null} when the term is complete
+     */
+    public static SqlGap gapOf(final SqlTerm term) {
+        if (term instanceof SqlFunctionTerm function) {
+            if (function.arguments().isEmpty()) {
+                return SqlGap.ARGUMENT_MISSING;
+            }
+            for (SqlTerm argument : function.arguments()) {
+                final SqlGap gap = gapOf(argument);
+                if (gap != null) {
+                    return gap;
+                }
+            }
+        } else if (term instanceof SqlAggregateTerm aggregate) {
+            return gapOf(aggregate.argument());
+        }
+        return null;
+    }
+
+    /**
+     * What is missing from a condition; a group reports the first gap among its parts.
+     *
+     * @return the first gap found, or {@code null} when the condition is complete
+     */
+    public static SqlGap gapOf(final SqlCondition condition) {
+        if (condition instanceof SqlConditionGroup group) {
+            for (SqlCondition part : group.getParts()) {
+                final SqlGap gap = gapOf(part);
+                if (gap != null) {
+                    return gap;
+                }
+            }
+            return null;
+        }
+        if (!(condition instanceof SqlComparison comparison)) {
+            return null;
+        }
+        if (comparison.left() == null) {
+            return SqlGap.LEFT_MISSING;
+        }
+        if (comparison.operator() == null) {
+            return SqlGap.OPERATOR_MISSING;
+        }
+        if (!comparison.operator().fits(comparison.right().size())) {
+            final int expected = comparison.operator().getOperandCount();
+            return expected != SqlOperator.ANY && comparison.right().size() > expected
+                    ? SqlGap.OPERAND_EXCESS : SqlGap.OPERAND_MISSING;
+        }
+        // The terms last: a missing value is the more obvious thing to point at.
+        SqlGap gap = gapOf(comparison.left());
+        for (int i = 0; gap == null && i < comparison.right().size(); i++) {
+            gap = gapOf(comparison.right().get(i));
+        }
+        return gap;
+    }
+
+    /**
+     * What is missing from a join.
+     *
+     * @return the first gap found, or {@code null} when the join is complete
+     */
+    public static SqlGap gapOf(final SqlJoin join) {
+        if (join.table().isEmpty()) {
+            return SqlGap.JOIN_TABLE_MISSING;
+        }
+        if (join.on().isEmpty()) {
+            return SqlGap.JOIN_CONDITION_MISSING;
+        }
+        for (SqlComparison comparison : join.on()) {
+            final SqlGap gap = gapOf(comparison);
+            if (gap != null) {
+                return gap;
+            }
+        }
+        return null;
+    }
+
     private static List<SqlFinding> unmodifiable(final Set<SqlFinding> findings) {
         return Collections.unmodifiableList(new ArrayList<>(findings));
     }

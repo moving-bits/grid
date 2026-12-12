@@ -72,6 +72,13 @@ final class SqlEditorDialog implements SqlSnippetTarget {
     private ChipGroup havingChips;
     private ChipGroup orderChips;
 
+    /** Under the title of each clause whose blocks can be incomplete: what the first of them is missing. */
+    private TextView selectHint;
+    private TextView fromHint;
+    private TextView setHint;
+    private TextView whereHint;
+    private TextView havingHint;
+
     private SqlEditorDialog(final Context context, final SqlGrid grid, final Callback callback) {
         this.context = context;
         this.grid = grid;
@@ -103,13 +110,19 @@ final class SqlEditorDialog implements SqlSnippetTarget {
         havingChips = SqlEditorViews.chipGroup(context);
         orderChips = SqlEditorViews.chipGroup(context);
 
-        selectSection = section(content, R.string.grid_sql_section_select, selectChips);
-        section(content, R.string.grid_sql_section_from, fromChips);
-        setSection = section(content, R.string.grid_sql_section_set, setChips);
-        section(content, R.string.grid_sql_section_where, whereChips);
-        groupSection = section(content, R.string.grid_sql_section_group, groupChips);
-        havingSection = section(content, R.string.grid_sql_section_having, havingChips);
-        orderSection = section(content, R.string.grid_sql_section_order, orderChips);
+        selectHint = SqlEditorViews.gapHint(context);
+        fromHint = SqlEditorViews.gapHint(context);
+        setHint = SqlEditorViews.gapHint(context);
+        whereHint = SqlEditorViews.gapHint(context);
+        havingHint = SqlEditorViews.gapHint(context);
+
+        selectSection = section(content, R.string.grid_sql_section_select, selectChips, selectHint);
+        section(content, R.string.grid_sql_section_from, fromChips, fromHint);
+        setSection = section(content, R.string.grid_sql_section_set, setChips, setHint);
+        section(content, R.string.grid_sql_section_where, whereChips, whereHint);
+        groupSection = section(content, R.string.grid_sql_section_group, groupChips, null);
+        havingSection = section(content, R.string.grid_sql_section_having, havingChips, havingHint);
+        orderSection = section(content, R.string.grid_sql_section_order, orderChips, null);
 
         preview = SqlEditorViews.note(context);
         preview.setTypeface(Typeface.MONOSPACE);
@@ -221,11 +234,21 @@ final class SqlEditorDialog implements SqlSnippetTarget {
         refresh();
     }
 
-    /** A clause: its title, and the chips of its blocks underneath. */
-    private LinearLayout section(final LinearLayout content, final int titleRes, final ChipGroup chips) {
+    /**
+     * A clause: its title, right under it the hint on what a block is missing, and then the
+     * chips of its blocks. The hint stands up front, where the eye lands first, instead of
+     * after a row of chips that may wrap over several lines.
+     *
+     * @param hint the hint, or {@code null} for a clause whose blocks are always complete
+     */
+    private LinearLayout section(final LinearLayout content, final int titleRes, final ChipGroup chips,
+                                 final TextView hint) {
         final LinearLayout section = SqlEditorViews.column(context);
         section.setPadding(0, SqlEditorViews.padding(context), 0, 0);
         section.addView(SqlEditorViews.title(context, titleRes));
+        if (hint != null) {
+            section.addView(hint);
+        }
         section.addView(chips);
         content.addView(section, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return section;
@@ -278,8 +301,10 @@ final class SqlEditorDialog implements SqlSnippetTarget {
         fillAssignments();
         fillGroupBy();
         fillOrderBy();
-        SqlConditionDialog.fillGroup(context, grid, statement, statement.getWhere(), whereChips, false, this::refresh);
-        SqlConditionDialog.fillGroup(context, grid, statement, statement.getHaving(), havingChips, true, this::refresh);
+        SqlEditorViews.showGap(whereHint, SqlConditionDialog.fillGroup(context, grid, statement,
+                statement.getWhere(), whereChips, false, this::refresh));
+        SqlEditorViews.showGap(havingHint, SqlConditionDialog.fillGroup(context, grid, statement,
+                statement.getHaving(), havingChips, true, this::refresh));
 
         preview.setText(statement.render().sql());
         final List<SqlFinding> findings = grid.validate(statement);
@@ -294,17 +319,21 @@ final class SqlEditorDialog implements SqlSnippetTarget {
     private void fillProjection() {
         selectChips.removeAllViews();
         final List<SqlProjection> projection = statement.getProjection();
+        SqlGap firstGap = null;
         for (int i = 0; i < projection.size(); i++) {
             final int index = i;
-            selectChips.addView(SqlEditorViews.chip(context, projection.get(i).label(),
+            final SqlGap gap = SqlValidation.gapOf(projection.get(i).term());
+            firstGap = firstGap == null ? gap : firstGap;
+            selectChips.addView(SqlEditorViews.markGap(SqlEditorViews.chip(context, projection.get(i).label(),
                     () -> renameColumn(index),
                     () -> {
                         // A criterion that sorts by this column would lose its ground.
                         dropOrder(projection.get(index).alias());
                         projection.remove(index);
                         refresh();
-                    }));
+                    }), gap));
         }
+        SqlEditorViews.showGap(selectHint, firstGap);
         selectChips.addView(SqlEditorViews.addChip(context,
                 () -> SqlTermDialog.show(context, grid, statement, true, true, term -> {
                     projection.add(new SqlProjection(term, aliasFor(term)));
@@ -330,20 +359,25 @@ final class SqlEditorDialog implements SqlSnippetTarget {
             fromChips.addView(SqlEditorViews.chip(context, statement.getTable(), chooseTable, null));
         }
 
+        SqlEditorViews.showGap(fromHint, null);
         if (statement.getKind() == SqlKind.UPDATE || statement.getTable().isEmpty()) {
             // A change works on one table, and without a first one there is nothing to join to.
             return;
         }
         final List<SqlJoin> joins = statement.getJoins();
+        SqlGap firstGap = null;
         for (int i = 0; i < joins.size(); i++) {
             final int index = i;
-            fromChips.addView(SqlEditorViews.chip(context, joins.get(i).label(),
+            final SqlGap gap = SqlValidation.gapOf(joins.get(i));
+            firstGap = firstGap == null ? gap : firstGap;
+            fromChips.addView(SqlEditorViews.markGap(SqlEditorViews.chip(context, joins.get(i).label(),
                     () -> editJoin(index),
                     () -> {
                         joins.remove(index);
                         refresh();
-                    }));
+                    }), gap));
         }
+        SqlEditorViews.showGap(fromHint, firstGap);
         fromChips.addView(SqlEditorViews.chip(context,
                 context.getString(R.string.grid_sql_choose_join), () -> editJoin(-1), null));
     }
@@ -352,15 +386,19 @@ final class SqlEditorDialog implements SqlSnippetTarget {
     private void fillAssignments() {
         setChips.removeAllViews();
         final List<SqlAssignment> assignments = statement.getAssignments();
+        SqlGap firstGap = null;
         for (int i = 0; i < assignments.size(); i++) {
             final int index = i;
-            setChips.addView(SqlEditorViews.chip(context, assignments.get(i).label(),
+            final SqlGap gap = SqlValidation.gapOf(assignments.get(i).value());
+            firstGap = firstGap == null ? gap : firstGap;
+            setChips.addView(SqlEditorViews.markGap(SqlEditorViews.chip(context, assignments.get(i).label(),
                     () -> chooseValue(assignments.get(index).column(), index),
                     () -> {
                         assignments.remove(index);
                         refresh();
-                    }));
+                    }), gap));
         }
+        SqlEditorViews.showGap(setHint, firstGap);
         setChips.addView(SqlEditorViews.addChip(context, () -> {
             final List<String> columns = grid.getColumnNames(statement.getTable());
             SqlEditorViews.choose(context, R.string.grid_sql_choose_column, columns, which -> chooseValue(columns.get(which), -1));
@@ -515,6 +553,7 @@ final class SqlEditorDialog implements SqlSnippetTarget {
         final LinearLayout content = SqlEditorViews.column(context);
         content.addView(SqlEditorViews.spinner(context, typeLabels, chosenType[0], which -> chosenType[0] = which));
         final ChipGroup conditions = SqlEditorViews.chipGroup(context);
+        final TextView joinHint = SqlEditorViews.gapHint(context);
         content.addView(SqlEditorViews.spinner(context, tables, Math.max(0, chosenTable[0]), which -> {
             if (which == chosenTable[0]) {
                 return;
@@ -522,10 +561,11 @@ final class SqlEditorDialog implements SqlSnippetTarget {
             chosenTable[0] = which;
             // What was tied to the table chosen before says nothing about this one.
             on.clear();
-            fillJoinConditions(conditions, on, tables, chosenTable);
+            fillJoinConditions(conditions, joinHint, on, tables, chosenTable);
         }));
+        content.addView(joinHint);
         content.addView(conditions);
-        fillJoinConditions(conditions, on, tables, chosenTable);
+        fillJoinConditions(conditions, joinHint, on, tables, chosenTable);
 
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.grid_sql_choose_join)
@@ -557,29 +597,34 @@ final class SqlEditorDialog implements SqlSnippetTarget {
      * The conditions a join rests on. The table being joined is only chosen in this dialog, so
      * its columns are offered through a statement that already knows about it.
      */
-    private void fillJoinConditions(final ChipGroup chips, final List<SqlComparison> on,
+    private void fillJoinConditions(final ChipGroup chips, final TextView hint, final List<SqlComparison> on,
                                     final List<String> tables, final int[] chosenTable) {
         chips.removeAllViews();
+        SqlGap firstGap = null;
         for (int i = 0; i < on.size(); i++) {
             final int index = i;
-            chips.addView(SqlEditorViews.chip(context, on.get(i).label(),
+            final SqlGap gap = SqlValidation.gapOf(on.get(i));
+            firstGap = firstGap == null ? gap : firstGap;
+            chips.addView(SqlEditorViews.markGap(SqlEditorViews.chip(context, on.get(i).label(),
                     () -> SqlConditionDialog.showComparison(context, grid,
                             reachableWith(tables, chosenTable), false,
                             on.get(index), condition -> {
                                 on.set(index, (SqlComparison) condition);
-                                fillJoinConditions(chips, on, tables, chosenTable);
+                                fillJoinConditions(chips, hint, on, tables, chosenTable);
                             }),
                     () -> {
                         on.remove(index);
-                        fillJoinConditions(chips, on, tables, chosenTable);
-                    }));
+                        fillJoinConditions(chips, hint, on, tables, chosenTable);
+                    }), gap));
         }
+        // An empty list needs no hint here: the dialog is where the first condition gets added.
+        SqlEditorViews.showGap(hint, firstGap);
         chips.addView(SqlEditorViews.addChip(context,
                 () -> SqlConditionDialog.showComparison(context, grid,
                         reachableWith(tables, chosenTable), false, null,
                         condition -> {
                             on.add((SqlComparison) condition);
-                            fillJoinConditions(chips, on, tables, chosenTable);
+                            fillJoinConditions(chips, hint, on, tables, chosenTable);
                         })));
     }
 

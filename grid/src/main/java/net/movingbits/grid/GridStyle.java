@@ -113,6 +113,10 @@ final class GridStyle {
         return MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface, Color.BLACK);
     }
 
+    static int themeError(final View view) {
+        return MaterialColors.getColor(view, androidx.appcompat.R.attr.colorError, Color.RED);
+    }
+
     /**
      * Accent color of the theme. Material Components maps {@code colorAccent} onto
      * {@code colorSecondary}; for themes without that attribute it falls back to

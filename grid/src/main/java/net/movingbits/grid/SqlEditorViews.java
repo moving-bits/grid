@@ -3,7 +3,9 @@ package net.movingbits.grid;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -16,6 +18,8 @@ import android.widget.TextView;
 import androidx.appcompat.widget.AppCompatEditText;
 import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.appcompat.widget.AppCompatSpinner;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.core.widget.TextViewCompat;
 
@@ -94,6 +98,66 @@ final class SqlEditorViews {
         TextViewCompat.setTextAppearance(note,
                 com.google.android.material.R.style.TextAppearance_MaterialComponents_Caption);
         return note;
+    }
+
+    /**
+     * The hint under the title of a clause naming what one of its blocks is missing; hidden
+     * until then. The warning sign in front of it says "something is wrong" to those who cannot
+     * tell the error color apart from the rest.
+     */
+    static TextView gapHint(final Context context) {
+        final TextView hint = note(context);
+        final int error = GridStyle.themeError(hint);
+        hint.setTextColor(error);
+        final Drawable icon = ContextCompat.getDrawable(context, R.drawable.grid_ic_warning);
+        if (icon != null) {
+            final Drawable tinted = DrawableCompat.wrap(icon.mutate());
+            DrawableCompat.setTint(tinted, error);
+            // As tall as a line of the small text, not the 24dp the icon brings along.
+            final int size = Math.round(hint.getLineHeight() * 1.1f);
+            tinted.setBounds(0, 0, size, size);
+            hint.setCompoundDrawablesRelative(tinted, null, null, null);
+            hint.setCompoundDrawablePadding(GridStyle.dp(context, 4f));
+        }
+        hint.setGravity(Gravity.CENTER_VERTICAL);
+        // Some air towards the title above and the chips below, so the hint reads as a line
+        // of its own rather than as part of either.
+        final int space = GridStyle.dp(context, 4f);
+        hint.setPadding(0, space, 0, space);
+        hint.setVisibility(View.GONE);
+        return hint;
+    }
+
+    /** Shows the gap in the hint, or hides the hint when there is none. */
+    static void showGap(final TextView hint, final SqlGap gap) {
+        if (gap == null) {
+            hint.setVisibility(View.GONE);
+            return;
+        }
+        hint.setText(gap.getLabelRes());
+        hint.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * Marks a block that is not complete yet, so that it stands out among the others of its
+     * clause: outline and text in the error color of the theme, and the warning sign as the
+     * chip's leading icon - the latter for those who cannot tell the color apart. The icon is
+     * the chip's own Material slot; a thicker outline would not be. Nothing happens without a
+     * gap.
+     */
+    static Chip markGap(final Chip chip, final SqlGap gap) {
+        if (gap != null) {
+            final ColorStateList error = ColorStateList.valueOf(GridStyle.themeError(chip));
+            chip.setChipStrokeColor(error);
+            chip.setChipStrokeWidth(GridStyle.dp(chip.getContext(), 1.5f));
+            chip.setTextColor(error);
+            chip.setChipIconResource(R.drawable.grid_ic_warning);
+            chip.setChipIconTint(error);
+            // The size of the close icon at the other end, so both sides look alike.
+            chip.setChipIconSize(GridStyle.dp(chip.getContext(), 18f));
+            chip.setChipIconVisible(true);
+        }
+        return chip;
     }
 
     /** A plus that adds another block to a clause. */

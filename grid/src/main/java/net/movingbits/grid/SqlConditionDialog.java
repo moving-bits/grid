@@ -2,6 +2,7 @@ package net.movingbits.grid;
 
 import android.content.Context;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -157,21 +158,28 @@ final class SqlConditionDialog {
      * and the two pluses add another condition or a group of its own.
      *
      * @param onChanged called after every change, so that the preview follows along
+     * @return the first gap among the parts, for the hint under the chips; {@code null} when
+     *         every part is complete
      */
-    static void fillGroup(final Context context, final SqlGrid grid, final SqlStatement statement,
+    static SqlGap fillGroup(final Context context, final SqlGrid grid, final SqlStatement statement,
                           final SqlConditionGroup group, final ChipGroup chips,
                           final boolean allowAggregate, final Runnable onChanged) {
         chips.removeAllViews();
         final List<SqlCondition> parts = group.getParts();
+        SqlGap firstGap = null;
         for (int i = 0; i < parts.size(); i++) {
             final int index = i;
             final SqlCondition part = parts.get(i);
-            chips.addView(SqlEditorViews.chip(context, part.label(),
+            final SqlGap gap = SqlValidation.gapOf(part);
+            if (firstGap == null) {
+                firstGap = gap;
+            }
+            chips.addView(SqlEditorViews.markGap(SqlEditorViews.chip(context, part.label(),
                     () -> edit(context, grid, statement, group, index, allowAggregate, onChanged),
                     () -> {
                         parts.remove(index);
                         onChanged.run();
-                    }));
+                    }), gap));
         }
 
         chips.addView(SqlEditorViews.addChip(context, () ->
@@ -204,6 +212,7 @@ final class SqlConditionDialog {
                         onChanged.run();
                     }, null));
         }
+        return firstGap;
     }
 
     /** Changes one part of a group: a comparison in its dialog, a group in the group dialog. */
@@ -227,16 +236,18 @@ final class SqlConditionDialog {
                           final Runnable onChanged) {
         final LinearLayout content = SqlEditorViews.column(context);
         final ChipGroup chips = SqlEditorViews.chipGroup(context);
+        final TextView hint = SqlEditorViews.gapHint(context);
+        content.addView(hint);
         content.addView(chips);
 
         // The refresh has to know itself: every change draws these chips anew and reports on
         // to the caller, however often it happens.
         final Runnable[] refresh = new Runnable[1];
         refresh[0] = () -> {
-            fillGroup(context, grid, statement, group, chips, allowAggregate, refresh[0]);
+            SqlEditorViews.showGap(hint, fillGroup(context, grid, statement, group, chips, allowAggregate, refresh[0]));
             onChanged.run();
         };
-        fillGroup(context, grid, statement, group, chips, allowAggregate, refresh[0]);
+        SqlEditorViews.showGap(hint, fillGroup(context, grid, statement, group, chips, allowAggregate, refresh[0]));
 
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.grid_sql_condition_group)

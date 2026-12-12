@@ -5,6 +5,7 @@ import static net.movingbits.grid.SqlStatements.number;
 import static net.movingbits.grid.SqlStatements.text;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -207,5 +208,70 @@ public class SqlValidationTest {
                 number("2"))), "x"));
 
         assertFinding(SqlFinding.FUNCTION_UNKNOWN, statement);
+    }
+
+    // ---------------------------------------------------------------- Gaps
+
+    @Test
+    public void aCompleteComparisonHasNoGap() {
+        assertNull(SqlValidation.gapOf(new SqlComparison(
+                column("cities", "city"), SqlOperator.EQUALS, text("Rome"))));
+        assertNull(SqlValidation.gapOf(new SqlComparison(
+                column("cities", "city"), SqlOperator.IS_NULL, Collections.emptyList())));
+    }
+
+    @Test
+    public void aComparisonNamesWhatItIsMissing() {
+        assertEquals(SqlGap.LEFT_MISSING, SqlValidation.gapOf(new SqlComparison(
+                null, SqlOperator.EQUALS, text("Rome"))));
+        assertEquals(SqlGap.OPERATOR_MISSING, SqlValidation.gapOf(new SqlComparison(
+                column("cities", "city"), null, text("Rome"))));
+        assertEquals(SqlGap.OPERAND_MISSING, SqlValidation.gapOf(new SqlComparison(
+                column("cities", "city"), SqlOperator.EQUALS, Collections.emptyList())));
+        assertEquals(SqlGap.OPERAND_MISSING, SqlValidation.gapOf(new SqlComparison(
+                column("cities", "area"), SqlOperator.BETWEEN, number("1"))));
+        assertEquals(SqlGap.OPERAND_MISSING, SqlValidation.gapOf(new SqlComparison(
+                column("cities", "city"), SqlOperator.IN, Collections.emptyList())));
+        assertEquals(SqlGap.OPERAND_EXCESS, SqlValidation.gapOf(new SqlComparison(
+                column("cities", "city"), SqlOperator.EQUALS, Arrays.asList(text("Rome"), text("Oslo")))));
+    }
+
+    @Test
+    public void aGroupReportsTheGapOfItsParts() {
+        final SqlConditionGroup group = new SqlConditionGroup();
+        assertNull(SqlValidation.gapOf(group));
+
+        group.getParts().add(new SqlComparison(column("cities", "city"), SqlOperator.EQUALS, text("Rome")));
+        group.getParts().add(new SqlConditionGroup(SqlJunction.OR, Collections.singletonList(
+                new SqlComparison(column("cities", "city"), SqlOperator.EQUALS, Collections.emptyList()))));
+        assertEquals(SqlGap.OPERAND_MISSING, SqlValidation.gapOf(group));
+    }
+
+    @Test
+    public void aFunctionWithoutParametersIsAGap() {
+        final SqlTerm empty = new SqlFunctionTerm("upper", Collections.emptyList());
+        assertEquals(SqlGap.ARGUMENT_MISSING, SqlValidation.gapOf(empty));
+        assertEquals(SqlGap.ARGUMENT_MISSING, SqlValidation.gapOf(
+                new SqlFunctionTerm("round", Collections.singletonList(empty))));
+        assertNull(SqlValidation.gapOf(column("cities", "city")));
+        assertNull(SqlValidation.gapOf(
+                new SqlFunctionTerm("upper", Collections.singletonList(column("cities", "city")))));
+
+        // A comparison with every part in place still has a gap when one of its terms has.
+        assertEquals(SqlGap.ARGUMENT_MISSING, SqlValidation.gapOf(
+                new SqlComparison(empty, SqlOperator.EQUALS, text("ROME"))));
+    }
+
+    @Test
+    public void aJoinNamesWhatItIsMissing() {
+        final SqlComparison tie = new SqlComparison(
+                column("cities", "country"), SqlOperator.EQUALS, column("mountains", "country"));
+        assertNull(SqlValidation.gapOf(new SqlJoin(SqlJoinType.INNER, "mountains", Collections.singletonList(tie))));
+        assertEquals(SqlGap.JOIN_TABLE_MISSING, SqlValidation.gapOf(
+                new SqlJoin(SqlJoinType.INNER, "", Collections.singletonList(tie))));
+        assertEquals(SqlGap.JOIN_CONDITION_MISSING, SqlValidation.gapOf(
+                new SqlJoin(SqlJoinType.INNER, "mountains", null)));
+        assertEquals(SqlGap.LEFT_MISSING, SqlValidation.gapOf(new SqlJoin(SqlJoinType.INNER, "mountains",
+                Collections.singletonList(new SqlComparison(null, SqlOperator.EQUALS, column("mountains", "country"))))));
     }
 }

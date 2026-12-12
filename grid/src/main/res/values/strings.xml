@@ -67,6 +67,15 @@
     <string name="grid_sql_finding_join_in_update">A change works on one table only.</string>
     <string name="grid_sql_finding_star_not_countable">Only COUNT works on all columns at once.</string>
 
+    <!-- sql editor: what a single block is missing, shown under its clause -->
+    <string name="grid_sql_gap_left_missing">Incomplete: A condition has nothing on its left.</string>
+    <string name="grid_sql_gap_operator_missing">Incomplete: A condition has no comparison.</string>
+    <string name="grid_sql_gap_operand_missing">Incomplete: A condition is missing a value to compare with.</string>
+    <string name="grid_sql_gap_operand_excess">A condition has more values than its comparison takes.</string>
+    <string name="grid_sql_gap_argument_missing">Incomplete: A function is missing its parameter.</string>
+    <string name="grid_sql_gap_join_table_missing">Incomplete: A join is missing its table.</string>
+    <string name="grid_sql_gap_join_condition_missing">Incomplete: A joined table is missing its condition.</string>
+
     <!-- sql editor: the dialog itself -->
     <string name="grid_sql_title">SQL Editor</string>
     <string name="grid_sql_run">Run</string>
